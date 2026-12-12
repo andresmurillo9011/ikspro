@@ -831,6 +831,7 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
         <div><span>Ganancia</span><strong id="h-total-gan" style="color:#22c55e">$0</strong></div>
         <div><span>Cobrado</span><strong id="h-total-cob">$0</strong></div>
       </div>
+      <button class="btn btn-blue btn-full" style="margin-top:12px" onclick="restaurarClientes()">♻️ Recuperar estos clientes a mi lista</button>
       <div class="table-wrap" style="max-height:420px;overflow-y:auto;margin-top:12px">
         <table>
           <thead><tr><th>Usuario</th><th>Fecha</th><th>Paga</th><th>Pagó</th><th>Proveedor</th><th>Tipo</th><th>Valor</th><th>Ganancia</th></tr></thead>
@@ -1228,7 +1229,12 @@ window.guardarEdicion=async function(){
   const cantidad=tipo==="IKS"?(parseFloat(document.getElementById("e-cantidad").value)||0):0;
   // Solo genera ganancia si el cliente ya pagó
   const gananciaE = pagoE==="SI" ? paga-valor : 0;
+  const orig = registros.find(r=>r.fireId===editandoId)||{};
+  const fechaE = document.getElementById("e-fecha").value;
+  // Si cambió la fecha (renovación) o el pago, la ganancia vuelve a contar en el mes actual
+  const reabrir = orig.cerrado && (fechaE!==orig.fecha || pagoE!==orig.pago || paga!==orig.paga);
   await updateDoc(doc(db,"registros",editandoId),{
+    ...(reabrir?{cerrado:null}:{}),
     fecha:document.getElementById("e-fecha").value,usuario,paga,
     pago:pagoE,
     proveedor:document.getElementById("e-proveedor").value,
@@ -1387,7 +1393,7 @@ function renderTablaRegistros(){
   const box=document.getElementById("tbody-registros");
   // estadísticas
   const cats={activo:0,pronto:0,vencido:0,sin:0};let nopago=0,gan=0;
-  registros.forEach(r=>{cats[catCli(r)]++;if(r.pago==="NO")nopago++;gan+=r.ganancia||0});
+  registros.forEach(r=>{cats[catCli(r)]++;if(r.pago==="NO")nopago++;if(!r.cerrado)gan+=r.ganancia||0});
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set("cl-n",registros.length);set("cl-act",cats.activo);set("cl-pron",cats.pronto);set("cl-venc",cats.vencido);set("cl-gan",`$${fmt(gan)}`);
   set("fc-todos",registros.length);set("fc-pronto",cats.pronto||"");set("fc-vencido",cats.vencido||"");set("fc-nopago",nopago||"");
@@ -1482,7 +1488,7 @@ function movsGenerales(movs){return presCfg.enBalance?movs:movs.filter(m=>!esDeS
 function refrescarGeneral(){try{renderTablaMovimientos(movsGenerales(movimientos));actualizarResumen(registros,movimientos)}catch{}}
 function actualizarResumen(regs,movs){
   movs=movsGenerales(movs);
-  const tg=regs.reduce((a,r)=>a+(r.ganancia||0),0);
+  const tg=regs.reduce((a,r)=>a+(r.cerrado?0:(r.ganancia||0)),0);
   const ga=movs.filter(m=>m.tipo==="GASTO").reduce((a,m)=>a+(m.valor||0),0);
   const in2=movs.filter(m=>m.tipo==="INGRESO").reduce((a,m)=>a+(m.valor||0),0);
   const bal=tg+in2-ga;
@@ -1795,23 +1801,25 @@ window.cerrarMes = async function(){
   if(!confirm(`¿Cerrar el mes de ${nombre}?
 
 Los registros se guardarán en el historial y el balance volverá a $0.
-Los clientes NO se borran.`)) return;
+Los clientes NO se borran: siguen en tu lista con sus fechas y avisos.`)) return;
 
-  // Copiar registros al historial del mes
+  // Copiar al historial solo los clientes que no se han cerrado antes
   const snap = await getDocs(query(collection(db,"registros"),orderBy("timestamp","desc")));
-  if(snap.empty){showToast("No hay registros para cerrar",true);return}
+  const abiertos = snap.docs.filter(d=>!d.data().cerrado);
 
-  const batch = writeBatch(db);
-  snap.docs.forEach(d=>{
-    const ref = doc(collection(db,`historial_${mes}`));
-    batch.set(ref, {...d.data(), mesArchivado: mes});
-  });
-  await batch.commit();
+  if(abiertos.length){
+    const batch = writeBatch(db);
+    abiertos.forEach(d=>{
+      const ref = doc(collection(db,`historial_${mes}`));
+      batch.set(ref, {...d.data(), mesArchivado: mes});
+    });
+    await batch.commit();
 
-  // Borrar registros del mes actual (los clientes quedan en historial)
-  const batch2 = writeBatch(db);
-  snap.docs.forEach(d=> batch2.delete(d.ref));
-  await batch2.commit();
+    // Los clientes se quedan; solo se marcan como cerrados para que su ganancia no cuente en el mes nuevo
+    const batch2 = writeBatch(db);
+    abiertos.forEach(d=> batch2.update(d.ref,{cerrado: mes}));
+    await batch2.commit();
+  }
 
   // Borrar movimientos del mes
   const snapMov = await getDocs(collection(db,"movimientos"));
@@ -1856,7 +1864,25 @@ window.abrirHistorial = async function(){
   if(!hayMeses) mesesDiv.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>🗂️</div>No hay meses cerrados aún</div>';
 }
 
+let histActual=[];
+window.restaurarClientes = async function(){
+  const norm=t=>(t||"").trim().toLowerCase();
+  const yaEstan=new Set(registros.map(r=>norm(r.usuario)));
+  const vistos=new Set();
+  const faltan=histActual.filter(r=>{const n=norm(r.usuario);if(!n||yaEstan.has(n)||vistos.has(n))return false;vistos.add(n);return true});
+  if(!faltan.length){showToast("Todos estos clientes ya están en tu lista");return}
+  if(!confirm(`¿Recuperar ${faltan.length} cliente${faltan.length===1?"":"s"} a tu lista?\n\nLos que ya tienes no se duplican. Su ganancia no se vuelve a sumar al balance (ya está en el historial).`)) return;
+  const batch=writeBatch(db);
+  faltan.forEach(r=>{
+    const {mesArchivado,...datos}=r;
+    batch.set(doc(collection(db,"registros")),{...datos,cerrado:mesArchivado||"restaurado",timestamp:datos.timestamp||Date.now()});
+  });
+  await batch.commit();
+  showToast(`✔ ${faltan.length} cliente${faltan.length===1?"":"s"} recuperado${faltan.length===1?"":"s"}`);
+}
+
 function verDetalleHistorial(key, nombre, regs){
+  histActual = regs;
   document.getElementById("historial-meses").style.display = "none";
   document.getElementById("historial-detalle").style.display = "block";
   document.getElementById("historial-titulo").textContent = `📅 ${nombre}`;
