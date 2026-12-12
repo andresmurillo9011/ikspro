@@ -1341,9 +1341,10 @@ function periodoPago(r,corte){
   const esteMes=fechaCorte(hoy.getFullYear(),hoy.getMonth(),corte);
   // corte más reciente que ya llegó (hoy o antes)
   let ini = esteMes<=hoy ? esteMes : fechaCorte(hoy.getFullYear(),hoy.getMonth()-1,corte);
-  // si ya estaba pagado y su servicio sigue vigente, el pago es para el siguiente corte
+  // Solo si paga por adelantado (le faltan 7 días o menos para vencer) el pago es para el siguiente corte.
+  // Si le das Pagó otra vez a alguien que ya está al día, se queda en el periodo actual (no salta de mes).
   const fv=calcularVencimiento(r.fecha,r.dias);
-  if(r.pago==="SI"&&fv&&fv>hoy) ini=fechaCorte(ini.getFullYear(),ini.getMonth()+1,corte);
+  if(r.pago==="SI"&&fv&&fv>hoy&&(fv-hoy)/864e5<=7) ini=fechaCorte(ini.getFullYear(),ini.getMonth()+1,corte);
   const fin=fechaCorte(ini.getFullYear(),ini.getMonth()+1,corte);
   return {desde:fmtFecha(ini),hasta:fmtFecha(fin),dias:Math.round((fin-ini)/864e5)};
 }
@@ -1360,7 +1361,9 @@ window.marcarPagado=async function(fireId){
   const {desde,hasta,dias}=periodoPago(r,corte);
   if(!confirm(`¿${r.usuario||"Este cliente"} pagó?\n\nCorte el día ${corte} de cada mes.\nQueda pagado del ${desde} al ${hasta}.`)) return;
   // Si ya tenía un pago abierto en este mes, ese pago se guarda en el historial para no perderlo
-  if(r.pago==="SI"&&!r.cerrado){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
+  // (solo cuando es una renovación de verdad: el nuevo periodo empieza cuando el anterior termina o después)
+  const fvAnt=calcularVencimiento(r.fecha,r.dias);
+  if(r.pago==="SI"&&!r.cerrado&&fvAnt&&parseF(desde)>=fvAnt){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
   await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0),cerrado:null});
   showToast(`✔ Pagado · vence el ${hasta}`);
 }
@@ -1948,6 +1951,8 @@ window.abrirProveedor = async function(){
     const snap=await getDocs(collection(db,`historial_${key}`));
     let regs=snap.docs.map(x=>x.data()).filter(r=>r.tipo==="IKS");
     if(key===keyHoy) regs=regs.concat(registros.filter(r=>!r.cerrado&&r.tipo==="IKS"));
+    // el mismo cliente con el mismo periodo cuenta una sola vez
+    const vistos=new Set();regs=regs.filter(r=>{const k=`${(r.usuario||"").trim().toLowerCase()}|${r.fecha}`;if(vistos.has(k))return false;vistos.add(k);return true});
     if(!regs.length) continue;
     meses.push({key,nombre:cap(d.toLocaleDateString("es-CO",{month:"long",year:"numeric"})),regs,
       total:regs.reduce((a,r)=>a+(r.valor||0),0),cant:regs.reduce((a,r)=>a+(r.cantidad||0),0)});
