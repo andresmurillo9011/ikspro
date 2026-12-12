@@ -1006,6 +1006,7 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
       <div class="form-group"><label class="modal-label">Valor ($)</label><input type="number" id="e-valor"></div>
       <div class="form-group"><label class="modal-label">WhatsApp cliente</label><input type="text" id="e-telefono" placeholder="573001234567"></div>
       <div class="form-group"><label class="modal-label">Días de servicio</label><input type="number" id="e-dias" placeholder="30"></div>
+      <div class="form-group"><label class="modal-label">Día de corte (se vence ese día cada mes)</label><input type="number" id="e-corte" min="1" max="31" inputmode="numeric" placeholder="1 a 31"></div>
       <div class="form-group" style="grid-column:1/-1"><label class="modal-label">Observaciones</label><input type="text" id="e-obs"></div>
     </div>
     <div class="modal-error" id="edit-error"></div>
@@ -1236,6 +1237,7 @@ window.confirmarAuthEdit=async function(){
     document.getElementById("e-obs").value=r.observacion||"";
     document.getElementById("e-telefono").value=r.telefono||"";
     document.getElementById("e-dias").value=r.dias||"";
+    document.getElementById("e-corte").value=corteDe(r);
     document.getElementById("edit-error").textContent="";
     toggleCantidadEdit();
     document.getElementById("modal-editar").classList.add("open");
@@ -1259,6 +1261,8 @@ window.guardarEdicion=async function(){
   const fechaE = document.getElementById("e-fecha").value;
   // Si cambió la fecha (renovación) o el pago, la ganancia vuelve a contar en el mes actual
   const pasoAPagado = orig.pago==="NO" && pagoE==="SI";
+  const corteE = Math.min(31,Math.max(1,parseInt(document.getElementById("e-corte").value)||corteDe(orig)));
+  const perE = periodoPago(orig,corteE);
   const reabrir = orig.cerrado && (fechaE!==orig.fecha || pagoE!==orig.pago || paga!==orig.paga);
   await updateDoc(doc(db,"registros",editandoId),{
     ...(reabrir?{cerrado:null}:{}),
@@ -1271,7 +1275,8 @@ window.guardarEdicion=async function(){
     telefono:document.getElementById("e-telefono").value.trim(),
     dias:parseInt(document.getElementById("e-dias").value)||0,
     // Si pasó de NO a SÍ pagó, arranca 30 días desde hoy
-    ...(pasoAPagado?{fecha:inicioNuevoPeriodo(orig),dias:30}:{})
+    corte:corteE,
+    ...(pasoAPagado?{fecha:perE.desde,dias:perE.dias}:{})
   });
   cerrarModal("modal-editar");showToast("Registro actualizado ✔");
 }
@@ -1326,28 +1331,37 @@ window.guardarDias=async function(){
   await updateDoc(doc(db,"registros",diasId),{dias});
   cerrarModal("modal-dias");showToast(`Días de servicio: ${dias} ✔`);
 }
-// Al marcar pagado: 30 días calendario contados SIEMPRE desde el día de pago del cliente
-// (ej. si le tocaba el 2 y paga el 5, así esté cortado, se cuenta desde el 2).
+// Al marcar pagado: un mes completo contado SIEMPRE desde el día de corte del cliente.
+// Ej.: si se le vence el 1 de cada mes y paga el 12, el periodo va del 1 al 1 del mes siguiente.
 function parseF(f){const p=(f||"").split("/");if(p.length<3)return null;const d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d)?null:d}
-function inicioNuevoPeriodo(r){
+function corteDe(r){return parseInt(r.corte)||(parseF(r.fecha)||new Date()).getDate()}
+function fechaCorte(y,m,c){const ult=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(c,ult))}
+function periodoPago(r,corte){
   const hoy=new Date();hoy.setHours(0,0,0,0);
-  // Si no había pagado, su periodo arranca en su fecha; si ya había pagado, arranca donde se le vencía
-  let base = r.pago==="NO" ? parseF(r.fecha) : calcularVencimiento(r.fecha,r.dias||30);
-  if(!base) return fmtFecha(hoy);
-  base.setHours(0,0,0,0);
-  // Si se atrasó más de un mes completo, se avanza de 30 en 30 días hasta su corte más reciente
-  while(calcularVencimiento(fmtFecha(base),30)<=hoy) base.setDate(base.getDate()+30);
-  return fmtFecha(base);
+  const esteMes=fechaCorte(hoy.getFullYear(),hoy.getMonth(),corte);
+  // corte más reciente que ya llegó (hoy o antes)
+  let ini = esteMes<=hoy ? esteMes : fechaCorte(hoy.getFullYear(),hoy.getMonth()-1,corte);
+  // si ya estaba pagado y su servicio sigue vigente, el pago es para el siguiente corte
+  const fv=calcularVencimiento(r.fecha,r.dias);
+  if(r.pago==="SI"&&fv&&fv>hoy) ini=fechaCorte(ini.getFullYear(),ini.getMonth()+1,corte);
+  const fin=fechaCorte(ini.getFullYear(),ini.getMonth()+1,corte);
+  return {desde:fmtFecha(ini),hasta:fmtFecha(fin),dias:Math.round((fin-ini)/864e5)};
 }
 function mesKeyHoy(){const h=new Date();return `${String(h.getMonth()+1).padStart(2,"0")}-${h.getFullYear()}`}
 window.marcarPagado=async function(fireId){
   const r=registros.find(x=>x.fireId===fireId); if(!r) return;
-  const desde=inicioNuevoPeriodo(r);
-  const hasta=fmtFecha(calcularVencimiento(desde,30));
-  if(!confirm(`¿${r.usuario||"Este cliente"} pagó?\n\nSe le asignan 30 días: del ${desde} al ${hasta}.`)) return;
+  let corte=parseInt(r.corte);
+  if(!corte){
+    const v=prompt(`¿Qué día del mes se le vence a ${r.usuario||"este cliente"}? (1 a 31)\nSolo se pregunta una vez; luego se cambia con ✏️.`,corteDe(r));
+    if(v===null) return;
+    corte=parseInt(v);
+    if(!(corte>=1&&corte<=31)){showToast("El día de corte debe ser de 1 a 31",true);return}
+  }
+  const {desde,hasta,dias}=periodoPago(r,corte);
+  if(!confirm(`¿${r.usuario||"Este cliente"} pagó?\n\nCorte el día ${corte} de cada mes.\nQueda pagado del ${desde} al ${hasta}.`)) return;
   // Si ya tenía un pago abierto en este mes, ese pago se guarda en el historial para no perderlo
   if(r.pago==="SI"&&!r.cerrado){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
-  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias:30,ganancia:(r.paga||0)-(r.valor||0),cerrado:null});
+  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0),cerrado:null});
   showToast(`✔ Pagado · vence el ${hasta}`);
 }
 window.eliminarUno=async function(fireId){
@@ -1472,7 +1486,7 @@ function renderTablaRegistros(){
     el.className="cli"+(seleccionados.has(r.fireId)?" sel":"");
     el.style.setProperty("--c",ev.cls);
     el.onclick=()=>{seleccionados.has(r.fireId)?seleccionados.delete(r.fireId):seleccionados.add(r.fireId);el.classList.toggle("sel",seleccionados.has(r.fireId));actualizarSelBar()};
-    const meta=[r.tipo||"",r.tipo==="IKS"&&r.cantidad?`×${r.cantidad}`:"",r.proveedor?`· ${esc(r.proveedor)}`:"",r.fecha?`· desde ${r.fecha}`:""].filter(Boolean).join(" ");
+    const meta=[r.tipo||"",r.tipo==="IKS"&&r.cantidad?`×${r.cantidad}`:"",r.proveedor?`· ${esc(r.proveedor)}`:"",r.fecha?`· desde ${r.fecha}`:"",`· corte día ${corteDe(r)}`].filter(Boolean).join(" ");
     const notas=[r.cancelado?`Cancelado: ${esc(r.cancelado)}`:"",r.observacion?esc(r.observacion):""].filter(Boolean).join(" · ");
     el.innerHTML=`<div class="cli-check">✓</div>
       <div class="cli-top">
