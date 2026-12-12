@@ -588,6 +588,7 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
       <div class="sec-t">Herramientas</div>
       <div class="tools">
         <button onclick="irA('historial')">🗂️<span>Historial de meses</span></button>
+        <button onclick="irA('proveedor')">📦<span>Pagos proveedor IKS</span></button>
         <button onclick="exportarExcel()">📥<span>Exportar a Excel</span></button>
         <button class="danger" onclick="cerrarMes()">📦<span>Cerrar mes</span></button>
       </div>
@@ -600,6 +601,9 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
         <div><span>Activos</span><b id="cl-act">0</b></div>
         <div><span>Por vencer</span><b id="cl-pron">0</b></div>
         <div><span>Vencidos</span><b id="cl-venc">0</b></div>
+      </div>
+      <div class="sh-stats">
+        <div style="grid-column:1/-1;cursor:pointer" onclick="irA('proveedor')"><span>📦 Pagado al proveedor en IKS (este mes) · ver historial ›</span><b id="cl-prov-iks">$0</b><small id="cl-prov-iks-n" style="font-size:11px;opacity:.85"></small></div>
       </div>
     </div>
 
@@ -815,6 +819,28 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
     </details>
     <div class="search-box">🔍<input type="text" id="as-buscar" placeholder="Buscar por cliente o ID..." oninput="filtrarAstra()"></div>
     <div id="astra-lista" class="lst"></div>
+</section>
+    <section class="page" data-page="proveedor">
+    <div class="sec-hero g-teal">
+      <div class="sh-row"><div class="sh-ico">📦</div><div><div class="sh-l">Total pagado al proveedor en IKS</div><div class="sh-v" id="pv-total">$0</div></div></div>
+      <div class="sh-stats">
+        <div><span>Este mes</span><b id="pv-mes">$0</b></div>
+        <div><span>Pagos</span><b id="pv-n">0</b></div>
+        <div><span>Cuentas</span><b id="pv-cant">0</b></div>
+      </div>
+    </div>
+    <div id="pv-meses" class="mes-grid"></div>
+    <div id="pv-detalle" class="card" style="display:none;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span id="pv-titulo" style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:19px;text-transform:capitalize"></span>
+      </div>
+      <div class="table-wrap" style="max-height:420px;overflow-y:auto">
+        <table>
+          <thead><tr><th>Cliente</th><th>Fecha</th><th>Proveedor</th><th>Cuentas</th><th>Pagado</th></tr></thead>
+          <tbody id="pv-tbody"></tbody>
+        </table>
+      </div>
+    </div>
 </section>
     <section class="page" data-page="historial" id="modal-historial">
     <div class="sec-hero g-slate">
@@ -1232,6 +1258,7 @@ window.guardarEdicion=async function(){
   const orig = registros.find(r=>r.fireId===editandoId)||{};
   const fechaE = document.getElementById("e-fecha").value;
   // Si cambió la fecha (renovación) o el pago, la ganancia vuelve a contar en el mes actual
+  const pasoAPagado = orig.pago==="NO" && pagoE==="SI";
   const reabrir = orig.cerrado && (fechaE!==orig.fecha || pagoE!==orig.pago || paga!==orig.paga);
   await updateDoc(doc(db,"registros",editandoId),{
     ...(reabrir?{cerrado:null}:{}),
@@ -1242,7 +1269,9 @@ window.guardarEdicion=async function(){
     tipo,cantidad,valor,ganancia:gananciaE,
     observacion:document.getElementById("e-obs").value,
     telefono:document.getElementById("e-telefono").value.trim(),
-    dias:parseInt(document.getElementById("e-dias").value)||0
+    dias:parseInt(document.getElementById("e-dias").value)||0,
+    // Si pasó de NO a SÍ pagó, arranca 30 días desde hoy
+    ...(pasoAPagado?{fecha:inicioNuevoPeriodo(orig),dias:30}:{})
   });
   cerrarModal("modal-editar");showToast("Registro actualizado ✔");
 }
@@ -1296,6 +1325,30 @@ window.guardarDias=async function(){
   if(dias<1){document.getElementById("dias-error").textContent="Escribe un número de días mayor a 0";return}
   await updateDoc(doc(db,"registros",diasId),{dias});
   cerrarModal("modal-dias");showToast(`Días de servicio: ${dias} ✔`);
+}
+// Al marcar pagado: 30 días calendario contados SIEMPRE desde el día de pago del cliente
+// (ej. si le tocaba el 2 y paga el 5, así esté cortado, se cuenta desde el 2).
+function parseF(f){const p=(f||"").split("/");if(p.length<3)return null;const d=new Date(+p[2],+p[1]-1,+p[0]);return isNaN(d)?null:d}
+function inicioNuevoPeriodo(r){
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  // Si no había pagado, su periodo arranca en su fecha; si ya había pagado, arranca donde se le vencía
+  let base = r.pago==="NO" ? parseF(r.fecha) : calcularVencimiento(r.fecha,r.dias||30);
+  if(!base) return fmtFecha(hoy);
+  base.setHours(0,0,0,0);
+  // Si se atrasó más de un mes completo, se avanza de 30 en 30 días hasta su corte más reciente
+  while(calcularVencimiento(fmtFecha(base),30)<=hoy) base.setDate(base.getDate()+30);
+  return fmtFecha(base);
+}
+function mesKeyHoy(){const h=new Date();return `${String(h.getMonth()+1).padStart(2,"0")}-${h.getFullYear()}`}
+window.marcarPagado=async function(fireId){
+  const r=registros.find(x=>x.fireId===fireId); if(!r) return;
+  const desde=inicioNuevoPeriodo(r);
+  const hasta=fmtFecha(calcularVencimiento(desde,30));
+  if(!confirm(`¿${r.usuario||"Este cliente"} pagó?\n\nSe le asignan 30 días: del ${desde} al ${hasta}.`)) return;
+  // Si ya tenía un pago abierto en este mes, ese pago se guarda en el historial para no perderlo
+  if(r.pago==="SI"&&!r.cerrado){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
+  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias:30,ganancia:(r.paga||0)-(r.valor||0),cerrado:null});
+  showToast(`✔ Pagado · vence el ${hasta}`);
 }
 window.eliminarUno=async function(fireId){
   if(!confirm("¿Eliminar este registro?")) return;
@@ -1396,6 +1449,9 @@ function renderTablaRegistros(){
   registros.forEach(r=>{cats[catCli(r)]++;if(r.pago==="NO")nopago++;if(!r.cerrado)gan+=r.ganancia||0});
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set("cl-n",registros.length);set("cl-act",cats.activo);set("cl-pron",cats.pronto);set("cl-venc",cats.vencido);set("cl-gan",`$${fmt(gan)}`);
+  const iks=registros.filter(r=>!r.cerrado&&r.tipo==="IKS");
+  set("cl-prov-iks",`$${fmt(iks.reduce((a,r)=>a+(r.valor||0),0))}`);
+  set("cl-prov-iks-n",`${iks.length} cliente${iks.length===1?"":"s"} IKS · ${iks.reduce((a,r)=>a+(r.cantidad||0),0)} cuenta(s)`);
   set("fc-todos",registros.length);set("fc-pronto",cats.pronto||"");set("fc-vencido",cats.vencido||"");set("fc-nopago",nopago||"");
   // filtros
   const txt=(document.getElementById("s-usuario")?.value||"").toLowerCase();
@@ -1432,6 +1488,7 @@ function renderTablaRegistros(){
       </div>
       ${notas?`<div class="cli-obs">📝 ${notas}</div>`:""}
       <div class="cli-acts">
+        <button class="ib ok grow" onclick="event.stopPropagation();marcarPagado('${r.fireId}')">💵 Pagó</button>
         <button class="ib vio grow" onclick="event.stopPropagation();abrirDias('${r.fireId}')">⏱️ ${r.dias?r.dias+" días":"Poner días"}</button>
         ${tel?`<a class="ib wa" href="https://wa.me/${tel}?text=${msg}" target="_blank" onclick="event.stopPropagation()" aria-label="WhatsApp">📲</a>`:""}
         <button class="ib ed" onclick="event.stopPropagation();solicitarEdicion('${r.fireId}')" aria-label="Editar">✏️</button>
@@ -1862,6 +1919,44 @@ window.abrirHistorial = async function(){
     mesesDiv.appendChild(btn);
   }
   if(!hayMeses) mesesDiv.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>🗂️</div>No hay meses cerrados aún</div>';
+}
+
+// ── HISTORIAL DE PAGOS AL PROVEEDOR (IKS) ─────────────
+window.abrirProveedor = async function(){
+  const grid=document.getElementById("pv-meses");
+  grid.innerHTML='<div class="loading" style="grid-column:1/-1">🔄 Cargando pagos...</div>';
+  document.getElementById("pv-detalle").style.display="none";
+  const hoy=new Date(), keyHoy=mesKeyHoy();
+  const meses=[];
+  for(let i=0;i<24;i++){
+    const d=new Date(hoy.getFullYear(),hoy.getMonth()-i,1);
+    const key=`${String(d.getMonth()+1).padStart(2,"0")}-${d.getFullYear()}`;
+    const snap=await getDocs(collection(db,`historial_${key}`));
+    let regs=snap.docs.map(x=>x.data()).filter(r=>r.tipo==="IKS");
+    if(key===keyHoy) regs=regs.concat(registros.filter(r=>!r.cerrado&&r.tipo==="IKS"));
+    if(!regs.length) continue;
+    meses.push({key,nombre:cap(d.toLocaleDateString("es-CO",{month:"long",year:"numeric"})),regs,
+      total:regs.reduce((a,r)=>a+(r.valor||0),0),cant:regs.reduce((a,r)=>a+(r.cantidad||0),0)});
+  }
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set("pv-total",`$${fmt(meses.reduce((a,m)=>a+m.total,0))}`);
+  set("pv-mes",`$${fmt((meses.find(m=>m.key===keyHoy)||{total:0}).total)}`);
+  set("pv-n",meses.reduce((a,m)=>a+m.regs.length,0));
+  set("pv-cant",meses.reduce((a,m)=>a+m.cant,0));
+  grid.innerHTML="";
+  if(!meses.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div>📦</div>Aún no hay pagos IKS al proveedor</div>';return}
+  meses.forEach(m=>{
+    const b=document.createElement("div");b.className="mes";
+    b.innerHTML=`<div class="n">🗓️ ${m.nombre}</div><div class="g">$${fmt(m.total)}</div><div class="r">${m.regs.length} pago${m.regs.length===1?"":"s"} · ${m.cant} cuenta(s) · ver ›</div>`;
+    b.onclick=()=>{
+      set("pv-titulo",`📦 ${m.nombre} · $${fmt(m.total)}`);
+      const tb=document.getElementById("pv-tbody");tb.innerHTML="";
+      m.regs.forEach(r=>{const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${esc(r.usuario||"")}</td><td>${esc(r.fecha||"")}</td><td>${esc(r.proveedor||"")}</td><td>${r.cantidad||0}</td><td>$${fmt(r.valor)}</td>`;tb.appendChild(tr)});
+      const det=document.getElementById("pv-detalle");det.style.display="block";det.scrollIntoView({behavior:"smooth"});
+    };
+    grid.appendChild(b);
+  });
 }
 
 let histActual=[];
@@ -2719,9 +2814,9 @@ window.guardarEditDeuda=async function(){
 
 // ── NAVEGACIÓN POR SECCIONES ──────────────────────────
 const TITULOS={inicio:"Inicio",clientes:"👥 Clientes",movimientos:"💸 Gastos e ingresos",presupuesto:"💰 Semana",
-  deudas:"🧾 Deudas",pagos:"💳 Pagos fijos",agenda:"📅 Agenda",astra:"📡 ASTRA",historial:"🗂️ Historial",resumen:"📊 Resumen"};
+  deudas:"🧾 Deudas",pagos:"💳 Pagos fijos",agenda:"📅 Agenda",astra:"📡 ASTRA",historial:"🗂️ Historial",resumen:"📊 Resumen",proveedor:"📦 Pagos proveedor IKS"};
 const ABRIR={deudas:()=>window.abrirDeudas&&abrirDeudas(),pagos:()=>abrirPagosMensuales(),agenda:()=>abrirAgenda(),
-  astra:()=>abrirAstra(),historial:()=>abrirHistorial(),resumen:()=>mostrarResumen(),
+  astra:()=>abrirAstra(),historial:()=>abrirHistorial(),proveedor:()=>abrirProveedor(),resumen:()=>mostrarResumen(),
   presupuesto:()=>{if(!presCfg.monto) setTimeout(abrirConfigPresupuesto,250)}};
 let seccionActual="inicio";
 function mostrarSeccion(pg){
