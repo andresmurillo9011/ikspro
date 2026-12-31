@@ -164,9 +164,11 @@ main{flex:1;width:100%;max-width:1360px;margin:0 auto;padding:22px 28px 48px}
 .btn-wsp{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:620;text-decoration:none;white-space:nowrap}
 .btn-wsp{cursor:pointer}
 span.xt{cursor:default}
-.av-img{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--field)}
-.modal textarea{width:100%;min-height:92px;resize:vertical;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font:inherit;font-size:15px;padding:10px 12px;outline:none;margin-bottom:10px}
+.av-img{display:block;width:100%;max-width:270px;aspect-ratio:4/5;margin:0 auto 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--field)}
+.modal textarea{width:100%;field-sizing:content;min-height:110px;max-height:300px;resize:vertical;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font:inherit;font-size:15px;padding:10px 12px;outline:none;margin-bottom:10px}
 .modal textarea:focus{border-color:var(--b2);box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 25%,transparent)}
+#modal-aviso .modal{padding-bottom:0}
+#modal-aviso .modal-btns{position:sticky;bottom:0;margin:8px -24px 0;padding:12px 24px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .av-nota{font-size:13px;color:var(--label);margin:2px 0 4px}
 .btn-wsp:hover,.ib.wa:hover{background:#148354;color:#fff}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line-2);background:var(--card-2);color:var(--label);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
@@ -205,6 +207,8 @@ html:not([data-theme=light]) input{color-scheme:dark}
 .svc-box .form-group :is(input,select){background-color:var(--card)}
 .svc-box .chips{margin-top:12px}
 .svc-vence{margin-top:11px;font-weight:550;color:var(--label)}
+.chip.debe.on{background:#b92438;border-color:#f2606a}
+.xt.debe{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 13%,transparent)}
 .xt-nota{font-size:13px;color:var(--label);margin-top:9px}
 .chk-row{display:flex;align-items:center;gap:9px;color:var(--label);margin:4px 0 12px;cursor:pointer}
 .chk-row input{width:18px;height:18px;accent-color:var(--b2)}
@@ -1199,9 +1203,21 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="modal-cobro">
+  <div class="modal" style="max-width:400px">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-billete"/></svg>¿Qué meses pagó?</h3>
+    <p style="color:var(--label);margin-bottom:12px" id="cb-cliente"></p>
+    <div class="chips" id="cb-meses"></div>
+    <p class="xt-nota" id="cb-nota" style="margin-bottom:6px"></p>
+    <div class="modal-btns">
+      <button class="btn btn-green btn-full" id="cb-ok" onclick="guardarCobro()">Registrar pago</button>
+      <button class="btn btn-gray btn-full" onclick="cerrarModal('modal-cobro')">Cancelar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-aviso">
   <div class="modal">
-    <h3><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Avisar a <span id="av-nombre"></span></h3>
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Avisar a <span id="av-nombre"></span></span></h3>
     <img class="av-img" id="av-img" alt="Tarjeta con el logo que recibe el cliente">
     <label class="modal-label" for="av-texto">Mensaje</label>
     <textarea id="av-texto"></textarea>
@@ -1238,6 +1254,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
     <div class="form-grid two">
       <div class="form-group"><label>Cliente</label><input type="text" id="e-usuario"></div>
       <div class="form-group"><label>WhatsApp</label><input type="text" id="e-telefono" placeholder="573001234567" inputmode="tel"></div>
+      <div class="form-group full"><label>Aviso automático por WhatsApp el día que vence</label><select id="e-auto"><option value="SI">Sí, enviarle</option><option value="NO">No enviarle</option></select></div>
     </div>
     <h4 class="form-sec">Astra y soporte</h4>
     <div class="svc-grid">
@@ -1262,6 +1279,8 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
       <div class="form-group"><label>Costo ($)</label><input type="number" id="e-valor" inputmode="numeric"></div>
       <div class="form-group"><label>¿Pagó?</label><select id="e-pago"><option>SI</option><option>NO</option></select></div>
     </div>
+    <div class="form-group" style="margin-top:12px"><label>Meses que debe (toca los que no ha pagado)</label><div class="chips" id="e-debe"></div></div>
+    <p class="xt-nota" id="e-debe-nota"></p>
     <h4 class="form-sec">Notas</h4>
     <div class="form-grid two">
       <div class="form-group"><label>Cancelado</label><input type="text" id="e-cancelado"></div>
@@ -1514,9 +1533,11 @@ window.solicitarEdicion=function(fireId){
   document.getElementById("e-valor").value=r.valor||0;
   document.getElementById("e-obs").value=r.observacion||"";
   document.getElementById("e-telefono").value=r.telefono||"";
+  document.getElementById("e-auto").value=r.autoAvisar==="NO"?"NO":"SI";
   document.getElementById("e-dias").value=r.dias||"";
   document.getElementById("e-corte").value=corteDe(r);
   document.getElementById("edit-error").textContent="";
+  debeSel=debeDe(r);pintarDebe();
   cargarExtras("e",r);
   toggleCantidadEdit();
   document.getElementById("modal-editar").classList.add("open");
@@ -1534,13 +1555,18 @@ window.guardarEdicion=async function(){
   const orig = registros.find(r=>r.fireId===editandoId)||{};
   const ex = resolverExtras("e",orig,"edit-error");
   if(!ex) return;
-  const gananciaE = pagoE==="SI" ? paga-valor-costoAstra(ex) : 0;
+  const debe=[...debeSel].sort();
+  if(debe.length&&pagoE==="SI"){document.getElementById("edit-error").textContent="Tiene meses marcados como deuda. Guarda y usa el botón Pagó, o quita esos meses.";return}
+  let nCob = pagoE==="SI" ? (orig.pago==="SI"&&!orig.cerrado?cobros(orig):1) : orig.cerrado||orig.pago==="SI" ? 0 : cobros(orig);
+  if(debe.length&&orig.pago==="SI"&&!orig.cerrado&&orig.ganancia&&confirm(`${usuario} tiene registrado un pago en este mes (ganancia $${fmt(orig.ganancia)}).\n\nAceptar: sí lo pagó, se conserva y además debe los meses marcados.\nCancelar: no lo pagó, se quita de la ganancia.`)) nCob=cobros(orig);
+  const gananciaE = nCob ? nCob*(paga-valor)-costoAstra(ex) : 0;
   const fechaE = document.getElementById("e-fecha").value;
   // Si cambió la fecha (renovación) o el pago, la ganancia vuelve a contar en el mes actual
   const pasoAPagado = orig.pago==="NO" && pagoE==="SI";
   const corteE = Math.min(31,Math.max(1,parseInt(document.getElementById("e-corte").value)||corteDe(orig)));
   const perE = periodoPago(orig,corteE);
-  const reabrir = orig.cerrado && (fechaE!==orig.fecha || pagoE!==orig.pago || paga!==orig.paga);
+  const cambioDebe = debe.join()!==debeDe(orig).join();
+  const reabrir = orig.cerrado && (cambioDebe || fechaE!==orig.fecha || pagoE!==orig.pago || paga!==orig.paga);
   await updateDoc(doc(db,"registros",editandoId),{
     ...(reabrir?{cerrado:null}:{}),
     fecha:document.getElementById("e-fecha").value,usuario,paga,
@@ -1548,6 +1574,7 @@ window.guardarEdicion=async function(){
     proveedor:document.getElementById("e-proveedor").value,
     cancelado:document.getElementById("e-cancelado").value,
     tipo,cantidad,valor,...ex,
+    autoAvisar:document.getElementById("e-auto").value,
     // Con el mes ya cerrado, la ganancia archivada no cambia: el Astra nuevo se resta cuando pague
     ganancia:orig.cerrado&&!reabrir&&valor===orig.valor?(orig.ganancia||0):gananciaE,
     observacion:document.getElementById("e-obs").value,
@@ -1555,6 +1582,8 @@ window.guardarEdicion=async function(){
     dias:parseInt(document.getElementById("e-dias").value)||0,
     // Si pasó de NO a SÍ pagó, arranca 30 días desde hoy
     corte:corteE,
+    debe,mesesCobrados:orig.cerrado&&!reabrir?(orig.mesesCobrados||null):(nCob||null),
+    ...(debe.length&&(cambioDebe||corteE!==corteDe(orig))?periodoDebe(debe,corteE):{}),
     ...(pasoAPagado?{fecha:perE.desde,dias:perE.dias}:{})
   });
   cerrarModal("modal-editar");showToast("Registro actualizado ✔");
@@ -1651,7 +1680,7 @@ window.guardarExtras=async function(){
   const ex=resolverExtras("x",r,"x-error");
   if(!ex) return;
   // Si el mes del cliente ya está cerrado, su ganancia no se toca: el Astra se resta cuando le des Pagó
-  if(!r.cerrado&&r.pago==="SI") ex.ganancia=(r.paga||0)-(r.valor||0)-costoAstra(ex);
+  if(!r.cerrado&&cobros(r)) ex.ganancia=cobros(r)*((r.paga||0)-(r.valor||0))-costoAstra(ex);
   try{await updateDoc(doc(db,"registros",extrasId),ex)}
   catch(e){console.error(e);document.getElementById("x-error").textContent="No se pudo guardar. Intenta de nuevo.";return}
   cerrarModal("modal-extras");
@@ -1692,8 +1721,64 @@ function periodoPago(r,corte){
   return {desde:fmtFecha(ini),hasta:fmtFecha(fin),dias:Math.round((fin-ini)/864e5)};
 }
 function mesKeyHoy(){const h=new Date();return `${String(h.getMonth()+1).padStart(2,"0")}-${h.getFullYear()}`}
+// ── MESES QUE DEBE ────────────────────────────────────
+// debe: ["AAAA-MM", …] meses cuyo corte no ha pagado · mesesCobrados: cuántos meses suma la ganancia actual
+const debeDe=r=>Array.isArray(r.debe)?[...r.debe].sort():[];
+const cobros=r=>r.mesesCobrados||(r.pago==="SI"?1:0);
+const corteMes=(k,c,mas=0)=>{const [y,m]=k.split("-").map(Number);return fechaCorte(y,m-1+mas,c)};
+function nombreMeses(l){
+  const n=l.map(k=>corteMes(k,1).toLocaleDateString("es-CO",{month:"long"})),a=[...new Set(l.map(k=>k.slice(0,4)))];
+  if(a.length>1||(a.length&&+a[0]!==new Date().getFullYear())) l.forEach((k,i)=>n[i]+=` de ${k.slice(0,4)}`);
+  return n.length>1?`${n.slice(0,-1).join(", ")} y ${n[n.length-1]}`:n[0]||"";
+}
+const periodo=(ini,fin)=>({fecha:fmtFecha(ini),dias:Math.round((fin-ini)/864e5)});
+// Periodo que queda cuando debe esos meses: venció en el corte del primero
+const periodoDebe=(l,c)=>periodo(corteMes(l[0],c,-1),corteMes(l[0],c));
+let debeSel=[],cobroId=null,cobroSel=[];
+function pintarDebe(){
+  const h=new Date(),op=Array.from({length:6},(_,i)=>{const d=new Date(h.getFullYear(),h.getMonth()-5+i,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`});
+  const l=[...new Set([...debeSel,...op])].sort();
+  document.getElementById("e-debe").innerHTML=l.map(k=>`<button type="button" class="chip debe${debeSel.includes(k)?" on":""}" aria-pressed="${debeSel.includes(k)}" onclick="tocarDebe('${k}')">${cap(nombreMeses([k]))}</button>`).join("");
+  const p=parseFloat(document.getElementById("e-paga").value)||0;
+  document.getElementById("e-debe-nota").textContent=debeSel.length?`Debe ${nombreMeses([...debeSel].sort())}: $${fmt(p*debeSel.length)}. En «Paga» va el valor de un solo mes. La fecha y los días se calculan solos.`:"";
+}
+window.tocarDebe=function(k){
+  debeSel=debeSel.includes(k)?debeSel.filter(x=>x!==k):[...debeSel,k];
+  if(debeSel.length) document.getElementById("e-pago").value="NO";
+  pintarDebe();
+}
+document.getElementById("e-paga").addEventListener("input",pintarDebe);
+function abrirCobro(r){
+  cobroId=r.fireId;cobroSel=debeDe(r);
+  document.getElementById("cb-cliente").textContent=`${r.usuario||"Cliente"} debe ${nombreMeses(cobroSel)}.`;
+  pintarCobro();
+  document.getElementById("modal-cobro").classList.add("open");
+}
+function pintarCobro(){
+  const r=registros.find(x=>x.fireId===cobroId);if(!r) return;
+  document.getElementById("cb-meses").innerHTML=debeDe(r).map(k=>`<button type="button" class="chip${cobroSel.includes(k)?" on":""}" aria-pressed="${cobroSel.includes(k)}" onclick="tocarCobro('${k}')">${cap(nombreMeses([k]))}</button>`).join("");
+  const q=debeDe(r).filter(k=>!cobroSel.includes(k)),ult=debeDe(r).slice(-1)[0];
+  document.getElementById("cb-nota").textContent=!cobroSel.length?"Toca los meses que pagó.":`Recibes $${fmt((r.paga||0)*cobroSel.length)}. `+(q.length?`Queda debiendo ${nombreMeses(q)}.`:`Queda pagado hasta el ${fmtFecha(corteMes(ult,corteDe(r),1))}.`);
+  document.getElementById("cb-ok").disabled=!cobroSel.length;
+}
+window.tocarCobro=function(k){cobroSel=cobroSel.includes(k)?cobroSel.filter(x=>x!==k):[...cobroSel,k];pintarCobro()}
+window.guardarCobro=async function(){
+  const r=registros.find(x=>x.fireId===cobroId);if(!r||!cobroSel.length) return;
+  const c=corteDe(r),todos=debeDe(r),pag=todos.filter(k=>cobroSel.includes(k)),q=todos.filter(k=>!cobroSel.includes(k)),ult=todos[todos.length-1];
+  // Se suma a lo que ya hubiera pagado en este mes sin cerrar
+  const n=(r.cerrado?0:cobros(r))+pag.length;
+  const btn=document.getElementById("cb-ok");btn.disabled=true;
+  try{await updateDoc(doc(db,"registros",cobroId),{
+    debe:q,mesesCobrados:n,corte:c,cerrado:null,pago:q.length?"NO":"SI",
+    ganancia:n*((r.paga||0)-(r.valor||0))-costoAstra(r),
+    ...(q.length?periodoDebe(q,c):periodo(corteMes(ult,c),corteMes(ult,c,1)))
+  })}catch(e){console.error(e);btn.disabled=false;showToast("No se pudo registrar el pago. Intenta de nuevo.",true);return}
+  cerrarModal("modal-cobro");
+  showToast(q.length?`Pago registrado ✔ · sigue debiendo ${nombreMeses(q)}`:"Pago registrado ✔ · quedó al día");
+}
 window.marcarPagado=async function(fireId){
   const r=registros.find(x=>x.fireId===fireId); if(!r) return;
+  if(debeDe(r).length){abrirCobro(r);return}
   let corte=parseInt(r.corte);
   if(!corte){
     const v=prompt(`¿Qué día del mes se le vence a ${r.usuario||"este cliente"}? (1 a 31)\nSolo se pregunta una vez; luego se cambia con ✏️.`,corteDe(r));
@@ -1708,7 +1793,7 @@ window.marcarPagado=async function(fireId){
   const fvAnt=calcularVencimiento(r.fecha,r.dias);
   const archivar=r.pago==="SI"&&!r.cerrado&&fvAnt&&parseF(desde)>=fvAnt;
   if(archivar){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
-  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0)-(archivar?0:costoAstra(r)),...(archivar?{astraMes:null}:{}),cerrado:null});
+  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0)-(archivar?0:costoAstra(r)),...(archivar?{astraMes:null}:{}),mesesCobrados:null,cerrado:null});
   showToast(`✔ Pagado · vence el ${hasta}`);
 }
 window.eliminarUno=async function(fireId){
@@ -1852,6 +1937,7 @@ function renderTablaRegistros(){
       <div class="cli-xt">
         <button class="xt ${estadoAstra(r)}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">📡 ${textoAstra(r)}</button>
         <button class="xt ${r.soporte==="CON"?"si":""}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">🛠️ ${r.soporte==="CON"?"Con soporte":r.soporte==="SIN"?"Sin soporte":"¿Soporte?"}</button>
+        ${debeDe(r).length?`<button class="xt debe" onclick="event.stopPropagation();marcarPagado('${r.fireId}')">⚠️ Debe ${nombreMeses(debeDe(r))}: $${fmt((r.paga||0)*debeDe(r).length)}</button>`:""}
         ${avisado(r)?'<span class="xt gratis">✔ Avisado</span>':porAvisar(r)?'<span class="xt falta">🔔 Por avisar</span>':""}
       </div>
       ${notas?`<div class="cli-obs">📝 ${notas}</div>`:""}
@@ -1948,7 +2034,7 @@ window.mostrarGrafica=function(){
 
 window.mostrarResumen=function(){
   const meses={};
-  registros.forEach(r=>{if(!r.fecha)return;const p=r.fecha.split("/");const k=p.length>=3?`${p[2]}-${p[1]}`:r.fecha;if(!meses[k])meses[k]={n:0,cobrado:0,costo:0,gan:0};meses[k].n++;meses[k].cobrado+=r.paga||0;meses[k].costo+=(r.valor||0)+costoAstra({...r,astraMes:r.astraMes||r.cerrado});meses[k].gan+=r.ganancia||0});
+  registros.forEach(r=>{if(!r.fecha)return;const p=r.fecha.split("/");const k=p.length>=3?`${p[2]}-${p[1]}`:r.fecha;if(!meses[k])meses[k]={n:0,cobrado:0,costo:0,gan:0};meses[k].n++;meses[k].cobrado+=(r.paga||0)*(r.mesesCobrados||1);meses[k].costo+=(r.valor||0)*(r.mesesCobrados||1)+costoAstra({...r,astraMes:r.astraMes||r.cerrado});meses[k].gan+=r.ganancia||0});
   const keys=Object.keys(meses).sort().reverse();
   const nom=k=>{const [y,m]=k.split("-");const d=new Date(+y,+m-1,1);return isNaN(d)?k:cap(d.toLocaleDateString("es-CO",{month:"long",year:"numeric"}))};
   const corto=k=>{const [y,m]=k.split("-");const d=new Date(+y,+m-1,1);return isNaN(d)?k:cap(d.toLocaleDateString("es-CO",{month:"short"}).replace(".",""))+" "+String(y).slice(2)};
@@ -3487,12 +3573,16 @@ document.querySelectorAll("canvas.cielo").forEach(escenaSatelital);
 //  · en el celular se comparte la tarjeta con el menú del sistema y se escoge el chat
 //  · en el computador se copia la tarjeta y se abre el chat para pegarla
 const DIAS_AVISO=2;
+// El dibujo de la tarjeta y las llaves de pago están en tarjeta.js
+const TARJETA=import("./tarjeta.js");
+let TEXTO_PAGO="";TARJETA.then(m=>TEXTO_PAGO=m.TEXTO_PAGO).catch(e=>console.error(e));
 const venceStr=r=>fmtFecha(calcularVencimiento(r.fecha,r.dias));
 // "avisado" guarda el vencimiento del que ya se le avisó: al renovar cambia la fecha y vuelve a quedar pendiente
 function avisado(r){return !!r.avisado&&r.avisado===venceStr(r)}
 function porAvisar(r){const d=diasA(calcularVencimiento(r.fecha,r.dias));return d!==null&&d>=0&&d<=DIAS_AVISO&&!avisado(r)}
 function telWa(t){const n=String(t||"").replace(/\D/g,"");return n.length===10&&n[0]==="3"?"57"+n:n}
 const LOGO=new Image();LOGO.src="logo.webp";
+const EQUIPOS=new Image();
 let aviso=null;
 function datosAviso(tipo,id){
   const cuando=d=>d===0?"hoy":d===1?"mañana":`en ${d} días`,larga=f=>f.toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"});
@@ -3504,12 +3594,19 @@ function datosAviso(tipo,id){
   if(tipo==="cliente"){
     const r=registros.find(x=>x.fireId===id);if(!r) return null;
     const fv=calcularVencimiento(r.fecha,r.dias),b={tipo,id,nombre:r.usuario||"",tel:telWa(r.telefono),valor:r.paga||0,marca:fv?venceStr(r):null};
-    return fv?{...b,...vence("Tu servicio",fv,b.nombre)}:{...b,titulo:"Gracias por estar con nosotros",dato:"",texto:`Hola ${b.nombre}, te escribimos de JR ING.`};
+    const dm=debeDe(r);
+    if(dm.length){
+      const m=nombreMeses(dm),total=(r.paga||0)*dm.length;
+      return {...b,valor:total,conValor:true,titulo:dm.length>1?"Tienes pagos pendientes de":"Tienes pendiente el pago de",dato:cap(m),
+        texto:`Hola ${b.nombre}, tienes pendiente el pago de ${m}, por un total de $${fmt(total)}. Ponte al día para no quedarte sin señal. ¡Gracias!${TEXTO_PAGO}`,pago:true};
+    }
+    if(fv){const v=vence("Tu servicio",fv,b.nombre);return {...b,...v,texto:v.texto+TEXTO_PAGO,pago:true}}
+    return {...b,titulo:"Gracias por estar con nosotros",dato:"",texto:`Hola ${b.nombre}, te escribimos de JR ING.${TEXTO_PAGO}`,pago:true};
   }
   if(tipo==="astra"){
     const a=astras.find(x=>x.fireId===id);if(!a) return null;
     const v=vence("Tu servicio Astra",new Date(a.fechaVencimiento),a.cliente);
-    return {tipo,id,nombre:a.cliente,tel:telWa(a.telefono),valor:0,...v,texto:v.texto+(a.idAstra?` ID: ${a.idAstra}.`:""),pie:a.idAstra?`ID ${a.idAstra}`:""};
+    return {tipo,id,nombre:a.cliente,tel:telWa(a.telefono),valor:0,...v,texto:v.texto+(a.idAstra?` ID: ${a.idAstra}.`:"")+TEXTO_PAGO,pago:true,pie:a.idAstra?`ID ${a.idAstra}`:""};
   }
   const s=soportes.find(x=>x.fireId===id);if(!s) return null;
   const f=new Date(`${s.fecha}T00:00:00`),d=diasA(f),dia=d===0?"hoy":d===1?"mañana":`el ${larga(f)}`;
@@ -3517,24 +3614,11 @@ function datosAviso(tipo,id){
     texto:`Hola ${s.cliente}, te recordamos que tienes un soporte técnico ${dia}${s.hora?` a las ${s.hora}`:""}. ¡Te esperamos!`};
 }
 async function dibujarTarjeta(a,conValor){
-  await Promise.all([LOGO.decode().catch(()=>{}),document.fonts.load("700 60px Archivo").catch(()=>{})]);
-  const c=document.createElement("canvas");c.width=c.height=1080;
-  const x=c.getContext("2d");
-  let g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,"#061230");g.addColorStop(.62,"#0b2c66");g.addColorStop(1,"#114a92");x.fillStyle=g;x.fillRect(0,0,1080,1080);
-  g=x.createRadialGradient(540,300,0,540,300,560);g.addColorStop(0,"rgba(54,150,240,.42)");g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,1080,1080);
-  x.strokeStyle="rgba(130,205,255,.13)";x.lineWidth=2;for(let r=150;r<900;r+=105){x.beginPath();x.arc(540,300,r,0,7);x.stroke()}
-  if(LOGO.naturalWidth) x.drawImage(LOGO,250,58,580,580*LOGO.naturalHeight/LOGO.naturalWidth);
-  x.textAlign="center";x.textBaseline="alphabetic";
-  const linea=(t,y,tam,peso,color)=>{let k=tam;do{x.font=`${peso} ${k}px Archivo, Arial, sans-serif`;k-=2}while(x.measureText(t).width>940&&k>24);x.fillStyle=color;x.fillText(t,540,y)};
-  linea(`Hola, ${a.nombre}`,555,50,600,"#dce9ff");
-  linea(a.titulo,650,60,700,"#ffffff");
-  if(a.dato){
-    x.fillStyle="rgba(4,14,38,.55)";x.strokeStyle="#e2b94f";x.lineWidth=4;x.beginPath();x.roundRect(110,700,860,140,28);x.fill();x.stroke();
-    linea(a.dato,792,64,700,"#ffd976");
-  }
-  const pie=conValor&&a.valor?`Valor a pagar: $${fmt(a.valor)}`:a.pie||"";
-  if(pie) linea(pie,915,46,650,"#ffffff");
-  linea("Gracias por confiar en JR ING",1010,34,500,"#b9d3fa");
+  if(!EQUIPOS.src) EQUIPOS.src="equipos.webp"; // solo se descarga cuando se va a avisar
+  const lista=i=>i.decode().then(()=>i).catch(()=>null);
+  const [m,logo,fondo]=await Promise.all([TARJETA,lista(LOGO),lista(EQUIPOS),document.fonts.load("700 60px Archivo").catch(()=>{}),document.fonts.load("500 60px Archivo").catch(()=>{})]);
+  const c=document.createElement("canvas");c.width=m.ANCHO;c.height=m.ALTO;
+  m.dibujar(c.getContext("2d"),{...a,linea:conValor&&a.valor?`Valor a pagar: $${fmt(a.valor)}`:a.pie||""},logo,fondo);
   return new Promise(ok=>c.toBlob(ok,"image/png"));
 }
 const esCelular=()=>matchMedia("(pointer:coarse)").matches;
@@ -3545,7 +3629,7 @@ window.abrirAviso=async function(tipo,id){
   aviso=a;
   document.getElementById("av-nombre").textContent=a.nombre;
   document.getElementById("av-texto").value=a.texto;
-  document.getElementById("av-valor").checked=false;
+  document.getElementById("av-valor").checked=!!a.conValor;
   document.getElementById("av-valor-g").style.display=a.valor?"":"none";
   document.getElementById("modal-aviso").classList.add("open");
   await rehacerAviso();
