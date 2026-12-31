@@ -1,4 +1,4 @@
-const CACHE = "ikspro-v19";
+const CACHE = "ikspro-v20";
 const ARCHIVOS = ["./","./index.html"];
 
 self.addEventListener("install", e=>{
