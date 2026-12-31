@@ -1,4 +1,4 @@
-const CACHE = "ikspro-v28";
+const CACHE = "ikspro-v29";
 const DATOS = "iks-datos"; // vencimientos para el recordatorio; no se borra al actualizar
 const ARCHIVOS = ["./","./index.html","./tarjeta.js","./logo.webp","./equipos.webp","./icono.png","./icono512.png","./manifest.webmanifest"];
 const DIAS_AVISO = 2;
