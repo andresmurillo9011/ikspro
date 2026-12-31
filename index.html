@@ -399,6 +399,14 @@ html[data-theme=light] .alerta-nombre,html[data-theme=light] .pago-titulo,html[d
 .cli-nums div{background:var(--field);border-radius:11px;padding:7px 8px;min-width:0}
 .cli-nums span{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
 .cli-nums b{font-family:'Rajdhani',sans-serif;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cli-xt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.xt{border:1px solid #1e40af55;background:var(--field);color:var(--label);border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+.xt.gratis{background:#22c55e1f;border-color:#22c55e77;color:#4ade80}
+.xt.pagado{background:#7c3aed22;border-color:#7c3aed77;color:#c4b5fd}
+.xt.falta{background:#f59e0b1f;border-color:#f59e0b77;color:#fbbf24}
+.xt.si{background:#3b82f61f;border-color:#3b82f677;color:#93c5fd}
+html[data-theme=light] .xt.gratis{color:#15803d}html[data-theme=light] .xt.pagado{color:#6d28d9}html[data-theme=light] .xt.falta{color:#b45309}html[data-theme=light] .xt.si{color:#1d4ed8}
+.xt-nota{font-size:12px;color:var(--label);margin-top:8px}
 .cli-obs{font-size:12.5px;color:var(--label);margin-top:10px;background:var(--field);border-radius:10px;padding:7px 10px}
 .cli-acts{display:flex;gap:6px;margin-top:12px}
 .ib{border:1px solid #1e40af66;background:var(--field);color:var(--txt);border-radius:11px;height:38px;min-width:42px;padding:0 12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;transition:transform .12s}
@@ -605,6 +613,9 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
       <div class="sh-stats">
         <div style="grid-column:1/-1;cursor:pointer" onclick="irA('proveedor')"><span>📦 Pagado al proveedor en IKS (este mes) · ver historial ›</span><b id="cl-prov-iks">$0</b><small id="cl-prov-iks-n" style="font-size:11px;opacity:.85"></small></div>
       </div>
+      <div class="sh-stats">
+        <div style="grid-column:1/-1"><span>📡 Pagado en Astra (este mes)</span><b id="cl-astra">$0</b><small id="cl-astra-n" style="font-size:11px;opacity:.85"></small></div>
+      </div>
     </div>
 
     <details class="fold" id="fold-cliente">
@@ -637,6 +648,16 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
           <div class="form-group"><label>Cancelado</label><input type="text" id="f-cancelado" placeholder="Estado"></div>
           <div class="form-group"><label>Notas</label><input type="text" id="f-obs" placeholder="Opcional"></div>
         </div>
+        <div class="svc-box" style="margin-top:14px">
+          <div class="svc-head">📡 Astra y soporte</div>
+          <div class="svc-grid">
+            <div class="form-group"><label>Astra</label><select id="f-astra" onchange="verAstra('f')"><option value="">Sin definir</option><option value="CON">Con Astra</option><option value="SIN">Sin Astra</option></select></div>
+            <div class="form-group"><label>Soporte</label><select id="f-soporte"><option value="">Sin definir</option><option value="CON">Con soporte</option><option value="SIN">Sin soporte</option></select></div>
+            <div class="form-group" id="f-astrapago-g" style="display:none"><label>Astra este mes</label><select id="f-astrapago" onchange="verAstra('f')"><option value="">Por definir</option><option value="PAGADO">Se pagó</option><option value="GRATIS">Salió gratis</option></select></div>
+            <div class="form-group" id="f-astravalor-g" style="display:none"><label>¿Cuánto valió? ($)</label><input type="number" id="f-astravalor" placeholder="0" min="0" inputmode="numeric"></div>
+          </div>
+          <div class="xt-nota" id="f-astra-nota" style="display:none">Este valor se resta de la ganancia. No lo sumes también en Costo.</div>
+        </div>
         <button class="btn btn-blue btn-full big" onclick="guardar()">💾 Guardar cliente</button>
       </div>
     </details>
@@ -650,6 +671,9 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
       <button class="chip" data-f="pronto" onclick="filtrarClientes('pronto',this)">⚠️ Por vencer<i id="fc-pronto"></i></button>
       <button class="chip" data-f="vencido" onclick="filtrarClientes('vencido',this)">⛔ Vencidos<i id="fc-vencido"></i></button>
       <button class="chip" data-f="nopago" onclick="filtrarClientes('nopago',this)">💸 Sin pagar<i id="fc-nopago"></i></button>
+      <button class="chip" data-f="astra" onclick="filtrarClientes('astra',this)">📡 Con Astra<i id="fc-astra"></i></button>
+      <button class="chip" data-f="astrafalta" onclick="filtrarClientes('astrafalta',this)">❓ Astra por definir<i id="fc-astrafalta"></i></button>
+      <button class="chip" data-f="soporte" onclick="filtrarClientes('soporte',this)">🛠️ Con soporte<i id="fc-soporte"></i></button>
     </div>
     <div class="sel-bar" id="sel-bar">
       <span id="sel-n"></span>
@@ -860,7 +884,7 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
       <button class="btn btn-blue btn-full" style="margin-top:12px" onclick="restaurarClientes()">♻️ Recuperar estos clientes a mi lista</button>
       <div class="table-wrap" style="max-height:420px;overflow-y:auto;margin-top:12px">
         <table>
-          <thead><tr><th>Usuario</th><th>Fecha</th><th>Paga</th><th>Pagó</th><th>Proveedor</th><th>Tipo</th><th>Valor</th><th>Ganancia</th></tr></thead>
+          <thead><tr><th>Usuario</th><th>Fecha</th><th>Paga</th><th>Pagó</th><th>Proveedor</th><th>Tipo</th><th>Valor</th><th>Astra</th><th>Ganancia</th></tr></thead>
           <tbody id="historial-tbody"></tbody>
         </table>
       </div>
@@ -959,6 +983,24 @@ html[data-theme=light] .svc-head{color:#1d4ed8}html[data-theme=light] .ib.vio{co
 
 
 <!-- MODALES -->
+<div class="modal-overlay" id="modal-extras">
+  <div class="modal" style="max-width:400px">
+    <h3>📡 Astra y soporte</h3>
+    <p style="color:var(--label);font-size:14px;margin-bottom:14px" id="x-cliente"></p>
+    <div class="svc-grid">
+            <div class="form-group"><label>Astra</label><select id="x-astra" onchange="verAstra('x')"><option value="">Sin definir</option><option value="CON">Con Astra</option><option value="SIN">Sin Astra</option></select></div>
+            <div class="form-group"><label>Soporte</label><select id="x-soporte"><option value="">Sin definir</option><option value="CON">Con soporte</option><option value="SIN">Sin soporte</option></select></div>
+            <div class="form-group" id="x-astrapago-g" style="display:none"><label>Astra este mes</label><select id="x-astrapago" onchange="verAstra('x')"><option value="">Por definir</option><option value="PAGADO">Se pagó</option><option value="GRATIS">Salió gratis</option></select></div>
+            <div class="form-group" id="x-astravalor-g" style="display:none"><label>¿Cuánto valió? ($)</label><input type="number" id="x-astravalor" placeholder="0" min="0" inputmode="numeric"></div>
+          </div>
+          <div class="xt-nota" id="x-astra-nota" style="display:none">Este valor se resta de la ganancia. No lo sumes también en Costo.</div>
+    <div class="modal-error" id="x-error"></div>
+    <div class="modal-btns">
+      <button class="btn btn-blue btn-full" onclick="guardarExtras()">💾 Guardar</button>
+      <button class="btn btn-gray btn-full" onclick="cerrarModal('modal-extras')">Cancelar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-dias">
   <div class="modal" style="max-width:360px;text-align:center">
     <h3>⏱️ Días de servicio</h3>
@@ -1200,20 +1242,23 @@ window.guardar=async function(){
   const tipo=document.getElementById("f-tipo").value;
   const pago=document.getElementById("f-pago").value;
   const cantidad=tipo==="IKS"?(parseFloat(document.getElementById("f-cantidad").value)||0):0;
+  const extras=leerExtras("f");
+  if(!extras){showToast("Escribe cuánto valió Astra este mes",true);return}
   // Solo genera ganancia si el cliente ya pagó
-  const ganancia = pago==="SI" ? paga-valor : 0;
+  const ganancia = pago==="SI" ? paga-valor-costoAstra(extras) : 0;
   await addDoc(collection(db,"registros"),{
     fecha:document.getElementById("f-fecha").value,usuario,paga,
     pago,
     proveedor:document.getElementById("f-proveedor").value,
     cancelado:document.getElementById("f-cancelado").value,
-    tipo,cantidad,valor,ganancia,
+    tipo,cantidad,valor,ganancia,...extras,
     observacion:document.getElementById("f-obs").value,
     telefono:document.getElementById("f-telefono").value.trim(),
     dias:parseInt(document.getElementById("f-dias").value)||0,
     timestamp:Date.now()
   });
-  ["f-usuario","f-paga","f-proveedor","f-cancelado","f-valor","f-obs","f-cantidad","f-telefono"].forEach(id=>document.getElementById(id).value="");
+  ["f-usuario","f-paga","f-proveedor","f-cancelado","f-valor","f-obs","f-cantidad","f-telefono","f-astra","f-soporte","f-astrapago","f-astravalor"].forEach(id=>document.getElementById(id).value="");
+  verAstra("f");
   document.getElementById("f-dias").value=30;previewVence();
   document.getElementById("f-tipo").value="SAT FULL";
   toggleCantidad();
@@ -1282,8 +1327,8 @@ window.guardarEdicion=async function(){
   const pagoE=document.getElementById("e-pago").value;
   const cantidad=tipo==="IKS"?(parseFloat(document.getElementById("e-cantidad").value)||0):0;
   // Solo genera ganancia si el cliente ya pagó
-  const gananciaE = pagoE==="SI" ? paga-valor : 0;
   const orig = registros.find(r=>r.fireId===editandoId)||{};
+  const gananciaE = pagoE==="SI" ? paga-valor-costoAstra(orig) : 0;
   const fechaE = document.getElementById("e-fecha").value;
   // Si cambió la fecha (renovación) o el pago, la ganancia vuelve a contar en el mes actual
   const pasoAPagado = orig.pago==="NO" && pagoE==="SI";
@@ -1342,6 +1387,59 @@ window.guardarEdicionMov=async function(){
   cerrarModal("modal-editar-mov");showToast("Movimiento actualizado ✔");
 }
 
+// ── ASTRA Y SOPORTE POR CLIENTE ──────────────────────
+// astra/soporte: "CON" | "SIN" | "" · astraPago: "PAGADO" | "GRATIS" · astraMes: mes en que se definió (MM-AAAA)
+// Al cerrar el mes o archivar una renovación, astraMes vuelve a null: ese costo ya quedó contado en el historial.
+function costoAstra(r){return r.astra==="CON"&&r.astraPago==="PAGADO"&&r.astraMes?(r.astraValor||0):0}
+function estadoAstra(r){
+  if(r.astra!=="CON") return r.astra==="SIN"?"sin":"nodef";
+  if(!r.astraPago||r.astraMes!==mesKeyHoy()) return "falta";
+  return r.astraPago==="GRATIS"?"gratis":"pagado";
+}
+function textoAstra(r){return {nodef:"¿Astra?",sin:"Sin Astra",falta:"Astra: ¿pagado o gratis?",gratis:"Astra gratis",pagado:`Astra pagado $${fmt(r.astraValor)}`}[estadoAstra(r)]}
+window.verAstra=function(x){
+  const v=id=>document.getElementById(`${x}-${id}`),con=v("astra").value==="CON",pag=con&&v("astrapago").value==="PAGADO";
+  v("astrapago-g").style.display=con?"":"none";
+  v("astravalor-g").style.display=pag?"":"none";
+  v("astra-nota").style.display=pag?"":"none";
+}
+// Devuelve los datos del formulario, o null si falta cuánto valió
+function leerExtras(x){
+  const v=id=>document.getElementById(`${x}-${id}`).value;
+  const astra=v("astra"),soporte=v("soporte"),astraPago=astra==="CON"?v("astrapago"):"";
+  const astraValor=astraPago==="PAGADO"?(parseFloat(v("astravalor"))||0):0;
+  if(astraPago==="PAGADO"&&astraValor<=0) return null;
+  return {astra,soporte,astraPago,astraValor,astraMes:astraPago?mesKeyHoy():null};
+}
+let extrasId=null;
+window.abrirExtras=function(fireId){
+  const r=registros.find(x=>x.fireId===fireId); if(!r) return;
+  extrasId=fireId;
+  const vigente=["pagado","gratis"].includes(estadoAstra(r));
+  document.getElementById("x-cliente").textContent=`Cliente: ${r.usuario||""}`;
+  document.getElementById("x-astra").value=r.astra||"";
+  document.getElementById("x-soporte").value=r.soporte||"";
+  document.getElementById("x-astrapago").value=vigente?r.astraPago:"";
+  document.getElementById("x-astravalor").value=r.astraValor||"";
+  document.getElementById("x-error").textContent="";
+  verAstra("x");
+  document.getElementById("modal-extras").classList.add("open");
+}
+window.guardarExtras=async function(){
+  const r=registros.find(x=>x.fireId===extrasId); if(!r) return;
+  const ex=leerExtras("x");
+  if(!ex){document.getElementById("x-error").textContent="Escribe cuánto valió Astra este mes";return}
+  const viejo=r.astraMes&&r.astraMes!==mesKeyHoy();
+  if(viejo&&ex.astra==="CON"&&!ex.astraPago){ex.astraPago=r.astraPago;ex.astraValor=r.astraValor||0;ex.astraMes=r.astraMes}
+  else if(viejo&&!r.cerrado&&costoAstra(r)&&!confirm(`${r.usuario} todavía tiene sin cerrar el Astra de ${r.astraMes} ($${fmt(r.astraValor)}).\n\nSi sigues, ese valor se reemplaza y deja de restarse. Lo mejor es cerrar primero ese mes.\n\n¿Reemplazarlo?`)) return;
+  // Si el mes del cliente ya está cerrado, su ganancia no se toca: el Astra se resta cuando le des Pagó
+  if(!r.cerrado&&r.pago==="SI") ex.ganancia=(r.paga||0)-(r.valor||0)-costoAstra(ex);
+  try{await updateDoc(doc(db,"registros",extrasId),ex)}
+  catch(e){console.error(e);document.getElementById("x-error").textContent="No se pudo guardar. Intenta de nuevo.";return}
+  cerrarModal("modal-extras");
+  showToast(costoAstra(ex)&&ex.ganancia===undefined?"Guardado ✔ · Astra se resta cuando le des Pagó":"Astra y soporte guardados ✔");
+}
+
 let diasId=null;
 window.abrirDias=function(fireId){
   const r=registros.find(x=>x.fireId===fireId); if(!r) return;
@@ -1390,8 +1488,9 @@ window.marcarPagado=async function(fireId){
   // Si ya tenía un pago abierto en este mes, ese pago se guarda en el historial para no perderlo
   // (solo cuando es una renovación de verdad: el nuevo periodo empieza cuando el anterior termina o después)
   const fvAnt=calcularVencimiento(r.fecha,r.dias);
-  if(r.pago==="SI"&&!r.cerrado&&fvAnt&&parseF(desde)>=fvAnt){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
-  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0),cerrado:null});
+  const archivar=r.pago==="SI"&&!r.cerrado&&fvAnt&&parseF(desde)>=fvAnt;
+  if(archivar){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
+  await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0)-(archivar?0:costoAstra(r)),...(archivar?{astraMes:null}:{}),cerrado:null});
   showToast(`✔ Pagado · vence el ${hasta}`);
 }
 window.eliminarUno=async function(fireId){
@@ -1497,11 +1596,15 @@ function renderTablaRegistros(){
   set("cl-prov-iks",`$${fmt(iks.reduce((a,r)=>a+(r.valor||0),0))}`);
   set("cl-prov-iks-n",`${iks.length} cliente${iks.length===1?"":"s"} IKS · ${iks.reduce((a,r)=>a+(r.cantidad||0),0)} cuenta(s)`);
   set("fc-todos",registros.length);set("fc-pronto",cats.pronto||"");set("fc-vencido",cats.vencido||"");set("fc-nopago",nopago||"");
+  const cuenta=e=>registros.filter(r=>estadoAstra(r)===e).length,nFalta=cuenta("falta");
+  set("fc-astra",registros.filter(r=>r.astra==="CON").length||"");set("fc-astrafalta",nFalta||"");set("fc-soporte",registros.filter(r=>r.soporte==="CON").length||"");
+  set("cl-astra",`$${fmt(registros.filter(r=>estadoAstra(r)==="pagado").reduce((a,r)=>a+costoAstra(r),0))}`);
+  set("cl-astra-n",`${cuenta("pagado")} pagado(s) · ${cuenta("gratis")} gratis · ${nFalta} por definir`);
   // filtros
   const txt=(document.getElementById("s-usuario")?.value||"").toLowerCase();
   const fecha=(document.getElementById("s-fecha")?.value||"").trim();
   const data=registros.filter(r=>(txt?(r.usuario||"").toLowerCase().includes(txt):true)&&(fecha?(r.fecha||"").includes(fecha):true)
-    &&(filtroCli==="todos"||(filtroCli==="nopago"?r.pago==="NO":catCli(r)===filtroCli)));
+    &&(filtroCli==="todos"||(filtroCli==="nopago"?r.pago==="NO":filtroCli==="astra"?r.astra==="CON":filtroCli==="astrafalta"?estadoAstra(r)==="falta":filtroCli==="soporte"?r.soporte==="CON":catCli(r)===filtroCli)));
   [...seleccionados].forEach(id=>{if(!registros.some(r=>r.fireId===id))seleccionados.delete(id)});
   actualizarSelBar();
   if(!data.length){box.innerHTML=`<div class="empty"><div>${registros.length?"🔎":"👥"}</div>${registros.length?"No hay clientes con ese filtro":"Aún no tienes clientes. Toca ➕ Nuevo cliente"}</div>`;return}
@@ -1529,6 +1632,10 @@ function renderTablaRegistros(){
         <div><span>Costo</span><b>$${fmt(r.valor)}</b></div>
         <div><span>Ganancia</span><b class="${(r.ganancia||0)>=0?"pos":"neg"}">$${fmt(r.ganancia)}</b></div>
         <div><span>Pagó</span><b class="${r.pago==="NO"?"neg":"pos"}">${r.pago==="NO"?"NO":"SÍ"}</b></div>
+      </div>
+      <div class="cli-xt">
+        <button class="xt ${estadoAstra(r)}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">📡 ${textoAstra(r)}</button>
+        <button class="xt ${r.soporte==="CON"?"si":""}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">🛠️ ${r.soporte==="CON"?"Con soporte":r.soporte==="SIN"?"Sin soporte":"¿Soporte?"}</button>
       </div>
       ${notas?`<div class="cli-obs">📝 ${notas}</div>`:""}
       <div class="cli-acts">
@@ -1624,7 +1731,7 @@ window.mostrarGrafica=function(){
 
 window.mostrarResumen=function(){
   const meses={};
-  registros.forEach(r=>{if(!r.fecha)return;const p=r.fecha.split("/");const k=p.length>=3?`${p[2]}-${p[1]}`:r.fecha;if(!meses[k])meses[k]={n:0,cobrado:0,costo:0,gan:0};meses[k].n++;meses[k].cobrado+=r.paga||0;meses[k].costo+=r.valor||0;meses[k].gan+=r.ganancia||0});
+  registros.forEach(r=>{if(!r.fecha)return;const p=r.fecha.split("/");const k=p.length>=3?`${p[2]}-${p[1]}`:r.fecha;if(!meses[k])meses[k]={n:0,cobrado:0,costo:0,gan:0};meses[k].n++;meses[k].cobrado+=r.paga||0;meses[k].costo+=(r.valor||0)+costoAstra({...r,astraMes:r.astraMes||r.cerrado});meses[k].gan+=r.ganancia||0});
   const keys=Object.keys(meses).sort().reverse();
   const nom=k=>{const [y,m]=k.split("-");const d=new Date(+y,+m-1,1);return isNaN(d)?k:cap(d.toLocaleDateString("es-CO",{month:"long",year:"numeric"}))};
   const corto=k=>{const [y,m]=k.split("-");const d=new Date(+y,+m-1,1);return isNaN(d)?k:cap(d.toLocaleDateString("es-CO",{month:"short"}).replace(".",""))+" "+String(y).slice(2)};
@@ -1646,8 +1753,8 @@ window.mostrarResumen=function(){
 
 window.exportarExcel=function(){
   const wb=XLSX.utils.book_new();
-  const dR=[["ID","Fecha","Usuario","Paga","Pago","Proveedor","Cancelado","Tipo","Cantidad","Valor","Ganancia","Observación"]];
-  registros.forEach(r=>dR.push([r.fireId,r.fecha,r.usuario,r.paga,r.pago,r.proveedor,r.cancelado,r.tipo,r.cantidad,r.valor,r.ganancia,r.observacion]));
+  const dR=[["ID","Fecha","Usuario","Paga","Pago","Proveedor","Cancelado","Tipo","Cantidad","Valor","Ganancia","Observación","Astra","Astra este mes","Valor Astra","Soporte"]];
+  registros.forEach(r=>dR.push([r.fireId,r.fecha,r.usuario,r.paga,r.pago,r.proveedor,r.cancelado,r.tipo,r.cantidad,r.valor,r.ganancia,r.observacion,r.astra||"",{pagado:"PAGADO",gratis:"GRATIS",falta:"POR DEFINIR"}[estadoAstra(r)]||"",estadoAstra(r)==="pagado"?costoAstra(r):"",r.soporte||""]));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dR),"Registros");
   const dM=[["Tipo","Valor","Descripción"]];
   movimientos.forEach(m=>dM.push([m.tipo,m.valor,m.descripcion]));
@@ -1921,7 +2028,7 @@ Los clientes NO se borran: siguen en tu lista con sus fechas y avisos.`)) return
 
     // Los clientes se quedan; solo se marcan como cerrados para que su ganancia no cuente en el mes nuevo
     const batch2 = writeBatch(db);
-    abiertos.forEach(d=> batch2.update(d.ref,{cerrado: mes}));
+    abiertos.forEach(d=> batch2.update(d.ref,{cerrado: mes, astraMes: null}));
     await batch2.commit();
   }
 
@@ -2019,7 +2126,7 @@ window.restaurarClientes = async function(){
   const batch=writeBatch(db);
   faltan.forEach(r=>{
     const {mesArchivado,...datos}=r;
-    batch.set(doc(collection(db,"registros")),{...datos,cerrado:mesArchivado||"restaurado",timestamp:datos.timestamp||Date.now()});
+    batch.set(doc(collection(db,"registros")),{...datos,astraMes:null,cerrado:mesArchivado||"restaurado",timestamp:datos.timestamp||Date.now()});
   });
   await batch.commit();
   showToast(`✔ ${faltan.length} cliente${faltan.length===1?"":"s"} recuperado${faltan.length===1?"":"s"}`);
@@ -2038,7 +2145,7 @@ function verDetalleHistorial(key, nombre, regs){
     const gc = r.ganancia>=0?"pos":"neg";
     tr.innerHTML = `<td>${r.usuario||""}</td><td>${r.fecha||""}</td><td>$${fmt(r.paga)}</td>
       <td>${r.pago||""}</td><td>${r.proveedor||""}</td><td>${r.tipo||""}</td>
-      <td>$${fmt(r.valor)}</td><td class="${gc}">$${fmt(r.ganancia)}</td>`;
+      <td>$${fmt(r.valor)}</td><td>${costoAstra(r)?`$${fmt(r.astraValor)}`:r.astra==="CON"&&r.astraPago==="GRATIS"&&r.astraMes?"Gratis":"—"}</td><td class="${gc}">$${fmt(r.ganancia)}</td>`;
     tbody.appendChild(tr);
     totalGan += r.ganancia||0;
     totalCob += r.paga||0;
