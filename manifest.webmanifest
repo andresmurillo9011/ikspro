@@ -1,0 +1,14 @@
+{
+  "name": "IKS PRO",
+  "short_name": "IKS PRO",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d1a",
+  "theme_color": "#070d1a",
+  "icons": [
+    {"src": "icono.png", "sizes": "256x256", "type": "image/png"},
+    {"src": "icono512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

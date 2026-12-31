@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="IKS PRO">
 <meta name="theme-color" content="#070d1a">
 <title>IKS PRO</title>
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -136,6 +137,7 @@ body.en-clientes .search-box.hdr-buscar{display:none}
 .noti button:hover{background:var(--hover)}
 .noti button .ic{color:var(--amber);font-size:16px}
 .noti button em{margin-left:auto;font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.noti .noti-on{margin-top:6px;background:var(--b2);color:#fff;font-weight:620}.noti .noti-on:hover{background:var(--b2-h)}.noti .noti-on .ic{color:#fff}
 .noti p{padding:6px 10px 14px;color:var(--muted)}
 main{flex:1;width:100%;max-width:1360px;margin:0 auto;padding:22px 28px 48px}
 .page{display:none;flex-direction:column;gap:16px}
@@ -160,6 +162,12 @@ main{flex:1;width:100%;max-width:1360px;margin:0 auto;padding:22px 28px 48px}
 .big{margin-top:16px}
 .btn-wsp,.ib.wa{color:var(--green);border:1px solid color-mix(in srgb,var(--green) 42%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
 .btn-wsp{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:620;text-decoration:none;white-space:nowrap}
+.btn-wsp{cursor:pointer}
+span.xt{cursor:default}
+.av-img{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--field)}
+.modal textarea{width:100%;min-height:92px;resize:vertical;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font:inherit;font-size:15px;padding:10px 12px;outline:none;margin-bottom:10px}
+.modal textarea:focus{border-color:var(--b2);box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 25%,transparent)}
+.av-nota{font-size:13px;color:var(--label);margin:2px 0 4px}
 .btn-wsp:hover,.ib.wa:hover{background:#148354;color:#fff}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line-2);background:var(--card-2);color:var(--label);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .ib:hover{background:var(--hover);color:var(--txt)}
@@ -859,6 +867,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
       <button class="chip" data-f="activo" onclick="filtrarClientes('activo',this)"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activos<i id="fc-activo"></i></button>
       <button class="chip" data-f="pronto" onclick="filtrarClientes('pronto',this)"><svg class="ic" aria-hidden="true"><use href="#i-alerta"/></svg>Por vencer<i id="fc-pronto"></i></button>
       <button class="chip" data-f="vencido" onclick="filtrarClientes('vencido',this)"><svg class="ic" aria-hidden="true"><use href="#i-vencido"/></svg>Vencidos<i id="fc-vencido"></i></button>
+      <button class="chip" data-f="avisar" onclick="filtrarClientes('avisar',this)"><svg class="ic" aria-hidden="true"><use href="#i-campana"/></svg>Por avisar<i id="fc-avisar"></i></button>
       <button class="chip" data-f="nopago" onclick="filtrarClientes('nopago',this)"><svg class="ic" aria-hidden="true"><use href="#i-movs"/></svg>Sin pagar<i id="fc-nopago"></i></button>
       <button class="chip" data-f="astra" onclick="filtrarClientes('astra',this)"><svg class="ic" aria-hidden="true"><use href="#i-astra"/></svg>Con Astra<i id="fc-astra"></i></button>
       <button class="chip" data-f="astrafalta" onclick="filtrarClientes('astrafalta',this)"><svg class="ic" aria-hidden="true"><use href="#i-ayuda"/></svg>Astra por definir<i id="fc-astrafalta"></i></button>
@@ -1190,6 +1199,20 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="modal-aviso">
+  <div class="modal">
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Avisar a <span id="av-nombre"></span></h3>
+    <img class="av-img" id="av-img" alt="Tarjeta con el logo que recibe el cliente">
+    <label class="modal-label" for="av-texto">Mensaje</label>
+    <textarea id="av-texto"></textarea>
+    <label class="chk-row" id="av-valor-g"><input type="checkbox" id="av-valor" onchange="rehacerAviso()">Mostrar cuánto debe pagar</label>
+    <p class="av-nota" id="av-nota"></p>
+    <div class="modal-btns">
+      <button class="btn btn-green btn-full" id="av-logo" onclick="enviarAviso(true)">Enviar con logo</button>
+      <button class="btn btn-gray btn-full" onclick="enviarAviso(false)">Solo texto</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-dias">
   <div class="modal" style="max-width:360px;text-align:center">
     <h3><svg class="ic" aria-hidden="true"><use href="#i-reloj"/></svg>Días de servicio</h3>
@@ -1417,6 +1440,7 @@ function escucharCambios(){
     renderTablaRegistros(registros);
     actualizarResumen(registros,movimientos);
     mostrarAlertas(registros);
+    recordarVencimientos();
     document.getElementById("sync-dot").style.background="var(--green)";
   });
   onSnapshot(query(collection(db,"movimientos"),orderBy("timestamp","desc")),snap=>{
@@ -1756,7 +1780,6 @@ function mostrarAlertas(regs){
     const diff=Math.floor((fv-hoy2)/(1000*60*60*24));
     const fvStr=fmtFecha(fv);
     const tel=(r.telefono||"").replace(/\D/g,"");
-    const msg=encodeURIComponent(`Hola ${r.usuario||""}, te recordamos que tu servicio IKS vence el ${fvStr}. Por favor renueva a tiempo. Gracias!`);
     const badge=diff<=0?`<span class="badge-rojo">VENCIDO</span>`:diff===0?`<span class="badge-rojo">Vence HOY</span>`:`<span class="badge-naranja">Vence en ${diff} día${diff===1?"":"s"}</span>`;
     const div=document.createElement("div");
     div.className="alerta-item";
@@ -1765,7 +1788,7 @@ function mostrarAlertas(regs){
         <div class="alerta-nombre">${r.usuario||""} ${badge}</div>
         <div class="alerta-detalle">📅 Vence: ${fvStr} &nbsp;|&nbsp; 📞 ${r.telefono||"Sin teléfono"}</div>
       </div>
-      ${tel?`<a href="https://wa.me/${tel}?text=${msg}" target="_blank" class="btn-wsp">📲 Enviar WhatsApp</a>`:`<span style="color:var(--muted);font-size:12px">Sin teléfono</span>`}
+      ${tel?`<button class="btn-wsp" onclick="abrirAviso('cliente','${r.fireId}')">📲 ${avisado(r)?"Avisar de nuevo":"Avisar"}</button>`:`<span style="color:var(--muted);font-size:12px">Sin teléfono</span>`}
     `;
     lista.appendChild(div);
   });
@@ -1789,7 +1812,7 @@ function renderTablaRegistros(){
   const iks=registros.filter(r=>!r.cerrado&&r.tipo==="IKS");
   set("cl-prov-iks",`$${fmt(iks.reduce((a,r)=>a+(r.valor||0),0))}`);
   set("cl-prov-iks-n",`${iks.length} cliente${iks.length===1?"":"s"} IKS · ${iks.reduce((a,r)=>a+(r.cantidad||0),0)} cuenta(s)`);
-  set("fc-todos",registros.length);set("fc-activo",cats.activo||"");set("fc-pronto",cats.pronto||"");set("fc-vencido",cats.vencido||"");set("fc-nopago",nopago||"");
+  set("fc-todos",registros.length);set("fc-activo",cats.activo||"");set("fc-pronto",cats.pronto||"");set("fc-vencido",cats.vencido||"");set("fc-nopago",nopago||"");set("fc-avisar",registros.filter(porAvisar).length||"");
   const cuenta=e=>registros.filter(r=>estadoAstra(r)===e).length,nFalta=cuenta("falta");
   set("fc-astra",registros.filter(r=>r.astra==="CON").length||"");set("fc-astrafalta",nFalta||"");set("fc-soporte",registros.filter(r=>r.soporte==="CON").length||"");
   set("cl-astra",`$${fmt(registros.filter(r=>estadoAstra(r)==="pagado").reduce((a,r)=>a+costoAstra(r),0))}`);
@@ -1798,7 +1821,7 @@ function renderTablaRegistros(){
   const txt=(document.getElementById("s-usuario")?.value||"").toLowerCase();
   const fecha=(document.getElementById("s-fecha")?.value||"").trim();
   const data=registros.filter(r=>(txt?(r.usuario||"").toLowerCase().includes(txt):true)&&(fecha?(r.fecha||"").includes(fecha):true)
-    &&(filtroCli==="todos"||(filtroCli==="nopago"?r.pago==="NO":filtroCli==="astra"?r.astra==="CON":filtroCli==="astrafalta"?estadoAstra(r)==="falta":filtroCli==="soporte"?r.soporte==="CON":catCli(r)===filtroCli)));
+    &&(filtroCli==="todos"||(filtroCli==="nopago"?r.pago==="NO":filtroCli==="avisar"?porAvisar(r):filtroCli==="astra"?r.astra==="CON":filtroCli==="astrafalta"?estadoAstra(r)==="falta":filtroCli==="soporte"?r.soporte==="CON":catCli(r)===filtroCli)));
   [...seleccionados].forEach(id=>{if(!registros.some(r=>r.fireId===id))seleccionados.delete(id)});
   actualizarSelBar();
   if(!data.length){box.innerHTML=`<div class="empty"><div>${registros.length?"🔎":"👥"}</div>${registros.length?"No hay clientes con ese filtro":"Aún no tienes clientes. Toca ➕ Nuevo cliente"}</div>`;return}
@@ -1808,7 +1831,6 @@ function renderTablaRegistros(){
     const ev=estadoVence(fv);
     const fvStr=fmtFecha(fv);
     const tel=(r.telefono||"").replace(/\D/g,"");
-    const msg=encodeURIComponent(`Hola ${r.usuario||""}, te recordamos que tu servicio IKS vence el ${fvStr}. Por favor renueva a tiempo. Gracias!`);
     const el=document.createElement("div");
     el.className="cli"+(seleccionados.has(r.fireId)?" sel":"");
     el.style.setProperty("--c",ev.cls);
@@ -1830,12 +1852,13 @@ function renderTablaRegistros(){
       <div class="cli-xt">
         <button class="xt ${estadoAstra(r)}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">📡 ${textoAstra(r)}</button>
         <button class="xt ${r.soporte==="CON"?"si":""}" onclick="event.stopPropagation();abrirExtras('${r.fireId}')">🛠️ ${r.soporte==="CON"?"Con soporte":r.soporte==="SIN"?"Sin soporte":"¿Soporte?"}</button>
+        ${avisado(r)?'<span class="xt gratis">✔ Avisado</span>':porAvisar(r)?'<span class="xt falta">🔔 Por avisar</span>':""}
       </div>
       ${notas?`<div class="cli-obs">📝 ${notas}</div>`:""}
       <div class="cli-acts">
         <button class="ib ok grow" onclick="event.stopPropagation();marcarPagado('${r.fireId}')">💵 Pagó</button>
         <button class="ib vio grow" onclick="event.stopPropagation();abrirDias('${r.fireId}')">⏱️ ${r.dias?r.dias+" días":"Poner días"}</button>
-        ${tel?`<a class="ib wa" href="https://wa.me/${tel}?text=${msg}" target="_blank" onclick="event.stopPropagation()" aria-label="WhatsApp">📲</a>`:""}
+        ${tel?`<button class="ib wa" onclick="event.stopPropagation();abrirAviso('cliente','${r.fireId}')" aria-label="Enviar aviso por WhatsApp">📲</button>`:""}
         <button class="ib ed" onclick="event.stopPropagation();solicitarEdicion('${r.fireId}')" aria-label="Editar">✏️</button>
         <button class="ib del" onclick="event.stopPropagation();eliminarUno('${r.fireId}')" aria-label="Eliminar">🗑️</button>
       </div>`;
@@ -2058,7 +2081,6 @@ function verificarSoportesHoy(){
     const minAntes   = minSoporte - horaActual;
     const esRecordatorio = minAntes>=0 && minAntes<=120;
     const tel  = (s.telefono||"").replace(/\D/g,"");
-    const msgCliente = encodeURIComponent(`Hola ${s.cliente}, te recordamos que tienes un soporte técnico IKS hoy a las ${s.hora}. ¡Te esperamos!`);
     const div = document.createElement("div");
     div.className = `agenda-item${esRecordatorio?" recordatorio":" hoy"}`;
     div.innerHTML = `
@@ -2067,7 +2089,7 @@ function verificarSoportesHoy(){
         <div class="agenda-sub">${s.desc||"Sin descripción"} ${esRecordatorio?`<strong style="color:var(--green)">· Faltan ${minAntes} minutos</strong>`:""}</div>
       </div>
       <div class="agenda-btns">
-        ${tel?`<a href="https://wa.me/${tel}?text=${msgCliente}" target="_blank" class="btn-wsp">📲 Avisar cliente</a>`:""}
+        ${tel?`<button class="btn-wsp" onclick="abrirAviso('soporte','${s.fireId}')">📲 Avisar</button>`:""}
         <button class="btn btn-green" style="padding:6px 12px;font-size:12px" onclick="completarSoporte('${s.fireId}')">✔ Listo</button>
       </div>`;
     lista.appendChild(div);
@@ -2091,7 +2113,6 @@ async function renderAgenda(){
     const esHoy=s.fecha===hoyStr, esPasado=s.fecha<hoyStr;
     const c=hecho?"var(--muted)":esPasado?"var(--red)":esHoy?"var(--amber)":"#a855f7";
     const tel=(s.telefono||"").replace(/\D/g,"");
-    const msg=encodeURIComponent(`Hola ${s.cliente}, te recordamos que tienes un soporte técnico IKS el ${s.fecha} a las ${s.hora}. ¡Te esperamos!`);
     return `<div class="it${hecho?" done":""}" style="--c:${c}">
       <div class="it-badge"><b>${d?+d:"—"}</b><span>${m?MES[+m-1]:""}</span></div>
       <div class="it-body">
@@ -2099,7 +2120,7 @@ async function renderAgenda(){
         <div class="it-s">${esc(s.desc||"Sin descripción")}</div>
         <div class="it-tags">${s.hora?`<span class="tg">🕒 ${s.hora}</span>`:""}${hecho?'<span class="tg">✔ Hecho</span>':esHoy?'<span class="tg c">Hoy</span>':esPasado?'<span class="tg c">Atrasado</span>':""}</div>
         ${hecho?"":`<div class="it-acts">
-          ${tel?`<a href="https://wa.me/${tel}?text=${msg}" target="_blank" class="ib wa">📲 Avisar</a>`:""}
+          ${tel?`<button class="ib wa" onclick="abrirAviso('soporte','${s.fireId}')">📲 Avisar</button>`:""}
           <button class="ib ok" onclick="completarSoporte('${s.fireId}')">✔ Listo</button>
           <button class="ib del" onclick="eliminarSoporte('${s.fireId}')" aria-label="Eliminar">🗑️</button>
         </div>`}
@@ -2449,7 +2470,6 @@ function renderAstra(data){
       else txt=`${diff} días`;
     }
     const tel=(a.telefono||"").replace(/\D/g,"");
-    const msg=encodeURIComponent(`Hola ${a.cliente}, tu servicio ASTRA vence el ${fvStr}. Por favor renueva a tiempo. ID: ${a.idAstra}. Gracias!`);
     return `<div class="it" style="--c:${c}">
       <div class="av" style="--c:${c}">${esc(iniciales(a.cliente))}</div>
       <div class="it-body">
@@ -2463,7 +2483,7 @@ function renderAstra(data){
         ${a.obs?`<div class="it-s" style="margin-top:8px">📝 ${esc(a.obs)}</div>`:""}
         <div class="it-acts">
           <button class="ib blu grow" onclick="renovarAstra('${a.fireId}',${a.dias||30})">🔄 Renovar ${a.dias||30}d</button>
-          ${tel?`<a href="https://wa.me/${tel}?text=${msg}" target="_blank" class="ib wa" aria-label="WhatsApp">📲</a>`:""}
+          ${tel?`<button class="ib wa" onclick="abrirAviso('astra','${a.fireId}')" aria-label="Enviar aviso por WhatsApp">📲</button>`:""}
           <button class="ib del" onclick="eliminarAstra('${a.fireId}')" aria-label="Eliminar">🗑️</button>
         </div>
       </div></div>`;
@@ -2472,6 +2492,7 @@ function renderAstra(data){
 
 async function verificarAstra(){
   const snap = await getDocs(query(collection(db,"astra"),orderBy("timestamp","desc")));
+  astras = snap.docs.map(d=>({...d.data(),fireId:d.id})); // también para enviar el aviso desde el panel
   const todos = snap.docs.map(d=>({...d.data(),fireId:d.id}));
   const banner = document.getElementById("astra-banner");
   const lista  = document.getElementById("astra-banner-lista");
@@ -2493,7 +2514,6 @@ async function verificarAstra(){
     const diff  = Math.floor((fv-hoy)/(1000*60*60*24));
     const fvStr = `${String(fv.getDate()).padStart(2,"0")}/${String(fv.getMonth()+1).padStart(2,"0")}/${fv.getFullYear()}`;
     const tel   = (a.telefono||"").replace(/\D/g,"");
-    const msg   = encodeURIComponent(`Hola ${a.cliente}, tu servicio ASTRA vence el ${fvStr}. Por favor renueva. ID: ${a.idAstra}. Gracias!`);
     const badge = diff<0?`<span class="badge-rojo">VENCIDO</span>`:diff===0?`<span class="badge-rojo">HOY</span>`:`<span class="badge-naranja">En ${diff}d</span>`;
     const div   = document.createElement("div");
     div.className="alerta-item";
@@ -2502,7 +2522,7 @@ async function verificarAstra(){
         <div class="alerta-nombre">${a.cliente} ${badge} — ID: ${a.idAstra||"—"}</div>
         <div class="alerta-detalle">📅 Vence: ${fvStr} &nbsp;|&nbsp; Serie: ${a.serie||"—"} &nbsp;|&nbsp; 📞 ${a.telefono||"Sin tel"}</div>
       </div>
-      ${tel?`<a href="https://wa.me/${tel}?text=${msg}" target="_blank" class="btn-wsp">📲 Avisar</a>`:""}`;
+      ${tel?`<button class="btn-wsp" onclick="abrirAviso('astra','${a.fireId}')">📲 Avisar</button>`:""}`;
     lista.appendChild(div);
   });
 }
@@ -3252,7 +3272,7 @@ setInterval(()=>{if(seccionActual==="inicio"&&document.getElementById("app").sty
 const FIRMAS={};
 function siCambia(id,datos,pintar){const f=JSON.stringify(datos);if(FIRMAS[id]===f)return;FIRMAS[id]=f;pintar()}
 function icono(k){return `<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`}
-window.verClientes=function(f){irA("clientes");filtrarClientes(f,document.querySelector(`#cl-filtros [data-f="${f}"]`))}
+window.verClientes=function(f){const b=document.querySelector(`#cl-filtros [data-f="${f}"]`);irA("clientes");filtrarClientes(f,b);b?.scrollIntoView({block:"nearest",inline:"center"})}
 window.buscarGlobal=function(t){
   if(!t.trim()) return;
   // Se sigue escribiendo en el buscador de Clientes, que es el que filtra la lista
@@ -3316,10 +3336,12 @@ function pintarAvisos(){
   const n=(ban,sel)=>hijosVisibles(ban)?document.querySelectorAll(sel).length:0;
   const a=[["clientes","Clientes por vencer o vencidos","clientes",n("alerta-banner","#alerta-lista .alerta-item")],["agenda","Soportes para hoy","agenda",n("agenda-hoy-banner","#agenda-hoy-lista>*")],
     ["astra","Servicios Astra por vencer","astra",n("astra-banner","#astra-banner-lista .alerta-item")],["pagos","Pagos fijos próximos","pagos",n("pagos-banner","#pagos-banner-lista .alerta-item")],["deudas","Cuotas de deudas","deudas",n("deudas-banner","#deudas-banner-lista .alerta-item")]];
-  siCambia("avisos",a,()=>{
+  const pa=registros.filter(porAvisar).length,permiso="Notification" in window?Notification.permission:"no";
+  siCambia("avisos",[a,pa,permiso],()=>{
     const v=a.filter(x=>x[3]),tot=v.reduce((s,x)=>s+x[3],0);
     document.getElementById("noti-n").textContent=tot?(tot>99?"99+":tot):"";
-    document.getElementById("noti").innerHTML="<b>Avisos</b>"+(v.length?v.map(x=>`<button onclick="irA('${x[0]}')">${icono(x[2])}${x[1]}<em>${x[3]}</em></button>`).join(""):"<p>No hay avisos pendientes.</p>");
+    document.getElementById("noti").innerHTML="<b>Avisos</b>"+(pa?`<button onclick="verClientes('avisar')">${icono("chat")}Escribirles hoy: vencen en ${DIAS_AVISO} días o menos<em>${pa}</em></button>`:"")+(v.length?v.map(x=>`<button onclick="irA('${x[0]}')">${icono(x[2])}${x[1]}<em>${x[3]}</em></button>`).join(""):"<p>No hay avisos pendientes.</p>")
+      +(permiso==="default"?`<button class="noti-on" onclick="activarNotificaciones()">${icono("campana")}Activar notificaciones en este equipo</button>`:permiso==="denied"?"<p>Las notificaciones están bloqueadas. Actívalas en los permisos del navegador para esta página.</p>":"");
     a.forEach(x=>{const e=document.getElementById("nb-"+x[0]);if(e)e.textContent=x[3]||""});
   });
 }
@@ -3460,15 +3482,150 @@ function escenaSatelital(cv){
 }
 document.querySelectorAll("canvas.cielo").forEach(escenaSatelital);
 
-// ── MODO OFFLINE (Service Worker) ─────────────────────
-// Limpiar service workers viejos
+// ── AVISOS POR WHATSAPP CON LOGO ──────────────────────
+// WhatsApp no deja adjuntar imágenes desde un enlace, así que:
+//  · en el celular se comparte la tarjeta con el menú del sistema y se escoge el chat
+//  · en el computador se copia la tarjeta y se abre el chat para pegarla
+const DIAS_AVISO=2;
+const venceStr=r=>fmtFecha(calcularVencimiento(r.fecha,r.dias));
+// "avisado" guarda el vencimiento del que ya se le avisó: al renovar cambia la fecha y vuelve a quedar pendiente
+function avisado(r){return !!r.avisado&&r.avisado===venceStr(r)}
+function porAvisar(r){const d=diasA(calcularVencimiento(r.fecha,r.dias));return d!==null&&d>=0&&d<=DIAS_AVISO&&!avisado(r)}
+function telWa(t){const n=String(t||"").replace(/\D/g,"");return n.length===10&&n[0]==="3"?"57"+n:n}
+const LOGO=new Image();LOGO.src="logo.webp";
+let aviso=null;
+function datosAviso(tipo,id){
+  const cuando=d=>d===0?"hoy":d===1?"mañana":`en ${d} días`,larga=f=>f.toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"});
+  const vence=(que,fv,nombre)=>{
+    const d=diasA(fv),pas=d<0;
+    return {titulo:pas?`${que} venció el`:`${que} vence ${cuando(d)}`,dato:larga(fv),
+      texto:pas?`Hola ${nombre}, ${que.toLowerCase().replace("astra","ASTRA")} venció el ${larga(fv)}. Escríbenos para renovarlo. ¡Gracias!`:`Hola ${nombre}, te recordamos que ${que.toLowerCase().replace("astra","ASTRA")} vence ${cuando(d)}, el ${larga(fv)}. Renueva a tiempo para no quedarte sin señal. ¡Gracias!`};
+  };
+  if(tipo==="cliente"){
+    const r=registros.find(x=>x.fireId===id);if(!r) return null;
+    const fv=calcularVencimiento(r.fecha,r.dias),b={tipo,id,nombre:r.usuario||"",tel:telWa(r.telefono),valor:r.paga||0,marca:fv?venceStr(r):null};
+    return fv?{...b,...vence("Tu servicio",fv,b.nombre)}:{...b,titulo:"Gracias por estar con nosotros",dato:"",texto:`Hola ${b.nombre}, te escribimos de JR ING.`};
+  }
+  if(tipo==="astra"){
+    const a=astras.find(x=>x.fireId===id);if(!a) return null;
+    const v=vence("Tu servicio Astra",new Date(a.fechaVencimiento),a.cliente);
+    return {tipo,id,nombre:a.cliente,tel:telWa(a.telefono),valor:0,...v,texto:v.texto+(a.idAstra?` ID: ${a.idAstra}.`:""),pie:a.idAstra?`ID ${a.idAstra}`:""};
+  }
+  const s=soportes.find(x=>x.fireId===id);if(!s) return null;
+  const f=new Date(`${s.fecha}T00:00:00`),d=diasA(f),dia=d===0?"hoy":d===1?"mañana":`el ${larga(f)}`;
+  return {tipo,id,nombre:s.cliente,tel:telWa(s.telefono),valor:0,titulo:"Tu soporte técnico es",dato:d===0?"Hoy":d===1?"Mañana":larga(f),pie:s.hora?`Hora: ${s.hora}`:"",
+    texto:`Hola ${s.cliente}, te recordamos que tienes un soporte técnico ${dia}${s.hora?` a las ${s.hora}`:""}. ¡Te esperamos!`};
+}
+async function dibujarTarjeta(a,conValor){
+  await Promise.all([LOGO.decode().catch(()=>{}),document.fonts.load("700 60px Archivo").catch(()=>{})]);
+  const c=document.createElement("canvas");c.width=c.height=1080;
+  const x=c.getContext("2d");
+  let g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,"#061230");g.addColorStop(.62,"#0b2c66");g.addColorStop(1,"#114a92");x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  g=x.createRadialGradient(540,300,0,540,300,560);g.addColorStop(0,"rgba(54,150,240,.42)");g.addColorStop(1,"transparent");x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.strokeStyle="rgba(130,205,255,.13)";x.lineWidth=2;for(let r=150;r<900;r+=105){x.beginPath();x.arc(540,300,r,0,7);x.stroke()}
+  if(LOGO.naturalWidth) x.drawImage(LOGO,250,58,580,580*LOGO.naturalHeight/LOGO.naturalWidth);
+  x.textAlign="center";x.textBaseline="alphabetic";
+  const linea=(t,y,tam,peso,color)=>{let k=tam;do{x.font=`${peso} ${k}px Archivo, Arial, sans-serif`;k-=2}while(x.measureText(t).width>940&&k>24);x.fillStyle=color;x.fillText(t,540,y)};
+  linea(`Hola, ${a.nombre}`,555,50,600,"#dce9ff");
+  linea(a.titulo,650,60,700,"#ffffff");
+  if(a.dato){
+    x.fillStyle="rgba(4,14,38,.55)";x.strokeStyle="#e2b94f";x.lineWidth=4;x.beginPath();x.roundRect(110,700,860,140,28);x.fill();x.stroke();
+    linea(a.dato,792,64,700,"#ffd976");
+  }
+  const pie=conValor&&a.valor?`Valor a pagar: $${fmt(a.valor)}`:a.pie||"";
+  if(pie) linea(pie,915,46,650,"#ffffff");
+  linea("Gracias por confiar en JR ING",1010,34,500,"#b9d3fa");
+  return new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+const esCelular=()=>matchMedia("(pointer:coarse)").matches;
+function puedeCompartir(b){try{return esCelular()&&!!navigator.canShare&&navigator.canShare({files:[new File([b],"aviso.png",{type:"image/png"})]})}catch{return false}}
+window.abrirAviso=async function(tipo,id){
+  const a=datosAviso(tipo,id);
+  if(!a){showToast("Ese registro ya no existe",true);return}
+  aviso=a;
+  document.getElementById("av-nombre").textContent=a.nombre;
+  document.getElementById("av-texto").value=a.texto;
+  document.getElementById("av-valor").checked=false;
+  document.getElementById("av-valor-g").style.display=a.valor?"":"none";
+  document.getElementById("modal-aviso").classList.add("open");
+  await rehacerAviso();
+}
+window.rehacerAviso=async function(){
+  const a=aviso,btn=document.getElementById("av-logo"),img=document.getElementById("av-img");
+  btn.disabled=true;
+  const b=await dibujarTarjeta(a,document.getElementById("av-valor").checked);
+  if(a!==aviso) return;
+  a.img=b;
+  if(img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+  img.src=URL.createObjectURL(b);btn.disabled=false;
+  document.getElementById("av-nota").textContent=puedeCompartir(b)?"Escoge WhatsApp y luego el chat del cliente. El mensaje también queda copiado, por si WhatsApp no lo pone solo."
+    :"Se abre el chat del cliente. Ahí pega la imagen con Ctrl + V y envía.";
+}
+window.enviarAviso=async function(conLogo){
+  const a=aviso,texto=document.getElementById("av-texto").value.trim();
+  if(!a) return;
+  if(conLogo&&puedeCompartir(a.img)){
+    try{navigator.clipboard?.writeText(texto).catch(()=>{})}catch{}
+    try{await navigator.share({files:[new File([a.img],"aviso-jr-ing.png",{type:"image/png"})],text:texto})}
+    catch(e){if(e.name!=="AbortError")showToast("No se pudo compartir. Prueba con «Solo texto».",true);return}
+  }else{
+    let copiada=false;
+    if(conLogo){
+      try{await navigator.clipboard.write([new ClipboardItem({"image/png":a.img})]);copiada=true}
+      catch(e){console.error(e)}
+    }
+    window.open(`https://wa.me/${a.tel}?text=${encodeURIComponent(texto)}`,"_blank","noopener");
+    if(conLogo) showToast(copiada?"Imagen copiada: pégala en el chat con Ctrl + V":"No se pudo copiar la imagen. Guárdala desde la vista previa.",!copiada);
+  }
+  cerrarModal("modal-aviso");
+  if(a.tipo==="cliente"&&a.marca) updateDoc(doc(db,"registros",a.id),{avisado:a.marca}).catch(e=>console.error(e));
+}
+
+// ── RECORDATORIO 2 DÍAS ANTES ─────────────────────────
+const hoyClave=()=>fmtFecha(new Date());
+function resumenPorAvisar(l){
+  const n=l.map(r=>r.n);
+  return n.length===1?`${n[0]} vence pronto. Toca para avisarle.`:`${n.slice(0,3).join(", ")}${n.length>3?` y ${n.length-3} más`:""} vencen pronto. Toca para avisarles.`;
+}
+async function recordarVencimientos(){
+  try{
+    // Copia mínima en este equipo para que el recordatorio pueda salir con la app cerrada
+    const pend=registros.filter(r=>r.dias&&r.fecha&&!avisado(r)).map(r=>({n:r.usuario||"Cliente",t:calcularVencimiento(r.fecha,r.dias)?.getTime()})).filter(x=>x.t);
+    const caja=await caches.open("iks-datos");
+    await caja.put("./_vence.json",new Response(JSON.stringify(pend)));
+    if(!("Notification" in window)||Notification.permission!=="granted"||!("serviceWorker" in navigator)) return;
+    const l=registros.filter(porAvisar).map(r=>({n:r.usuario||"Cliente"}));
+    const ya=await caja.match("./_dia");
+    if(!l.length||(ya&&await ya.text()===hoyClave())) return;
+    const reg=await navigator.serviceWorker.ready;
+    await caja.put("./_dia",new Response(hoyClave()));
+    await reg.showNotification(`${l.length} cliente${l.length===1?"":"s"} por avisar`,{body:resumenPorAvisar(l),icon:"icono.png",tag:"iks-vence"});
+  }catch(e){console.error(e)}
+}
+async function programarRecordatorio(){
+  // Solo existe en algunos navegadores y con la app instalada; si no, avisa al abrirla
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    if("periodicSync" in reg&&(await navigator.permissions.query({name:"periodic-background-sync"})).state==="granted") await reg.periodicSync.register("iks-vence",{minInterval:12*36e5});
+  }catch{}
+}
+window.activarNotificaciones=async function(){
+  const p=await Notification.requestPermission();
+  cerrarAvisos();
+  if(p!=="granted"){showToast("No se activaron las notificaciones",true);return}
+  showToast("Notificaciones activadas ✔");
+  recordarVencimientos();programarRecordatorio();
+}
+setInterval(()=>{if(registros.length)recordarVencimientos()},30*6e4);
+
+// ── MODO OFFLINE Y NOTIFICACIONES (Service Worker) ────
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.getRegistrations().then(regs=>{
-    regs.forEach(r=>r.unregister());
-  });
+  navigator.serviceWorker.register("sw.js").then(programarRecordatorio).catch(e=>console.error(e));
 }
 
 iniciarLogin();
+if(location.hash==="#avisar"){const t=setInterval(()=>{if(registros.length&&document.getElementById("app").style.display==="flex"){clearInterval(t);verClientes("avisar")}},400)}
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data==="avisar"&&document.getElementById("app").style.display==="flex")verClientes("avisar")});
 // Cargar pagos y Astra al iniciar
 setTimeout(verificarPagosMensuales, 2000);
 setTimeout(verificarAstra, 2500);
