@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════════════════
    IKS PRO 2.1 · sistema visual
@@ -32,7 +32,7 @@
   --shadow:0 1px 2px #0006,0 14px 34px -18px #000c;--shadow-2:0 24px 60px -16px #000d;
   --r-lg:14px;--r-md:10px;--r-sm:7px;
   --side-w:248px;
-  --font:'Archivo','Segoe UI',system-ui,sans-serif;
+  --font:'Exo 2','Segoe UI',system-ui,sans-serif;
 }
 html[data-theme=light]{
   --bg:#e9eef6;--side:#0c1730;--card:#ffffff;--card-2:#f7f9fd;--field:#f1f5fb;--dis:#e6ebf4;--hover:#e8eefa;
@@ -67,7 +67,7 @@ button{color:inherit}
 :is(.badge-naranja,.badge-rojo)>.ic{margin-left:.3em;width:1em;height:1em}
 .ic-dot{display:inline-block;width:.65em;height:.65em;border-radius:3px;background:var(--amber);margin-right:2px}
 .ic-dot.ok{background:var(--green)}
-.num,.hero-v,.sh-v,.val,.it-amt,.mov-v,.deuda-saldo,.pago-valor,.cli-nums b,.sh-stats b,.tot-row strong,.mes .g,.gan,.int-box b{font-stretch:112%;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.num,.hero-v,.sh-v,.val,.it-amt,.mov-v,.deuda-saldo,.pago-valor,.cli-nums b,.sh-stats b,.tot-row strong,.mes .g,.gan,.int-box b{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .pos{color:var(--green)}.neg{color:var(--red)}
 .loading{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--muted);padding:26px 12px}
 .loading .ic{animation:gira 1s linear infinite;color:var(--cyan)}
@@ -85,11 +85,11 @@ button{color:inherit}
 .banner .cielo{z-index:-1}
 .bn-logo{position:relative;z-index:1;width:min(270px,34%);height:auto;flex-shrink:0;filter:drop-shadow(0 10px 22px #000a)}
 .bn-tx{position:relative;z-index:1;max-width:300px}
-.bn-tx h2{font-size:clamp(19px,1.7vw,24px);font-weight:680;font-stretch:112%;line-height:1.22;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 14px #071127}
+.bn-tx h2{font-size:clamp(19px,1.7vw,24px);font-weight:680;line-height:1.22;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 14px #071127}
 .bn-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .bn-sec{background:#ffffff24;border-color:#ffffff59;backdrop-filter:blur(6px)}.bn-sec:hover{background:#ffffff3d}
 .login-box{position:relative;background:linear-gradient(180deg,#14264fe6,#0d1830f2);color:#e9effb;--label:#b9c8e6;--field:#0a1428;--txt:#e9effb;--muted:#93a4c6;--line-2:#a0beff52;backdrop-filter:blur(10px);border:1px solid var(--line-2);border-radius:18px;padding:34px 30px 26px;width:100%;max-width:380px;box-shadow:inset 0 1px 0 var(--shine),var(--shadow-2)}
-.login-logo{text-align:center;font-size:22px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;margin-bottom:8px}
+.login-logo{text-align:center;font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
 .login-sub{color:var(--label);margin-bottom:20px;text-align:center}
 .login-box input{width:100%;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font-size:16px;padding:13px 14px;outline:none;margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
 .btn-primary{width:100%;background:var(--b2);color:#fff;border:none;border-radius:var(--r-md);padding:13px;font-size:15px;font-weight:650;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff38,0 8px 20px -10px var(--b2);transition:background .15s}
@@ -99,7 +99,7 @@ button{color:inherit}
 #app{display:none;flex-direction:column;min-height:100vh}
 .side{position:fixed;inset:0 auto 0 0;width:var(--side-w);z-index:400;background:linear-gradient(180deg,#16275a,#0d1836 38%,#0a1126);border-right:1px solid #a0beff1f;color:#e9effb;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff24 transparent}
 .logo img{width:104px;height:auto;filter:drop-shadow(0 4px 10px #0009)}
-.logo{display:flex;align-items:center;gap:12px;padding:12px 14px 8px;font-size:18px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;cursor:pointer}
+.logo{display:flex;align-items:center;gap:12px;padding:12px 14px 8px;font-size:18px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
 .nav{flex:1;padding:4px 10px 12px;display:flex;flex-direction:column;gap:1px}
 .nav h2{font-size:12px;font-weight:550;color:#7f8fae;margin:15px 10px 5px}
 .nav h2:first-child{margin-top:6px}
@@ -118,7 +118,7 @@ button{color:inherit}
 
 header{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 28px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hdr-tx{min-width:0;margin-right:auto}
-.hdr-title,.hola-t{font-size:20px;font-weight:680;font-stretch:112%;letter-spacing:-.012em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-title,.hola-t{font-size:20px;font-weight:680;letter-spacing:-.012em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hola-d{color:var(--muted);font-size:13px}
 .hola-d::first-letter{text-transform:uppercase}
 body:not(.en-seccion) .hdr-title,body.en-seccion .hola{display:none}
@@ -167,6 +167,7 @@ span.xt{cursor:default}
 .av-img{display:block;width:100%;max-width:270px;aspect-ratio:4/5;margin:0 auto 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--field)}
 .modal textarea{width:100%;field-sizing:content;min-height:110px;max-height:300px;resize:vertical;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font:inherit;font-size:15px;padding:10px 12px;outline:none;margin-bottom:10px}
 .modal textarea:focus{border-color:var(--b2);box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 25%,transparent)}
+.av-x{margin-left:auto;align-self:flex-start;display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:10px;border:1px solid var(--line-2);background:var(--card);color:var(--label);font-size:16px;cursor:pointer}.av-x:hover{background:var(--hover);color:var(--txt)}
 #modal-aviso .modal{padding-bottom:0}
 #modal-aviso .modal-btns{position:sticky;bottom:0;margin:8px -24px 0;padding:12px 24px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .av-nota{font-size:13px;color:var(--label);margin:2px 0 4px}
@@ -215,7 +216,7 @@ html:not([data-theme=light]) input{color-scheme:dark}
 .amount-in{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line-2);border-radius:12px;padding:6px 16px;margin-bottom:12px}
 .amount-in:focus-within{border-color:var(--b2);box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 25%,transparent)}
 .amount-in span{font-size:23px;color:var(--muted)}
-.amount-in input{flex:1;min-width:0;width:100%;background:none;border:none;outline:none;color:var(--txt);font-size:28px;font-weight:650;font-stretch:112%;font-variant-numeric:tabular-nums}
+.amount-in input{flex:1;min-width:0;width:100%;background:none;border:none;outline:none;color:var(--txt);font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}
 /* selector, filtros, buscador */
 .seg{display:flex;gap:3px;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:none;background:none;color:var(--label);font-weight:600;font-size:14px;padding:8px;border-radius:8px;cursor:pointer;transition:background .15s}
@@ -255,7 +256,7 @@ tbody tr:hover td{background:var(--hover)}
 .modal{background:linear-gradient(180deg,var(--card-2),var(--card) 120px);border:1px solid var(--line-2);border-radius:18px;padding:22px 24px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:inset 0 1px 0 var(--shine),var(--shadow-2);text-align:left!important}
 .modal-lg{max-width:660px!important;padding-bottom:0}
 .modal-lg .modal-btns{position:sticky;bottom:0;margin:8px -24px 0;padding:14px 24px;background:var(--card);border-top:1px solid var(--line)}
-.modal h3{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:680;font-stretch:108%;margin-bottom:16px}
+.modal h3{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:680;margin-bottom:16px}
 .modal>input,.modal>select{margin-bottom:12px}
 .modal-btns{display:flex;gap:10px;margin-top:10px}
 .modal-error{color:var(--red);font-size:13.5px;margin:8px 0 2px;min-height:18px}
@@ -284,25 +285,25 @@ tbody tr:hover td{background:var(--hover)}
 .hero{grid-column:span 7;position:relative;overflow:hidden;isolation:isolate;color:#fff;border-radius:16px;padding:22px 24px 18px;border:1px solid #6d9bff40;background:radial-gradient(520px 340px at 100% 0,#19b4d680,transparent 70%),linear-gradient(125deg,#1d4fd8,#4330c4 58%,#5b21b6);box-shadow:inset 0 1px 0 #ffffff3d,0 18px 40px -20px #4338cacc;display:flex;flex-direction:column}
 .hero::after{content:'';position:absolute;z-index:-1;right:-190px;top:-190px;width:520px;height:520px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 33px,#ffffff3d 34px 35px);-webkit-mask:radial-gradient(circle,#000 5%,transparent 68%);mask:radial-gradient(circle,#000 5%,transparent 68%)}
 .hero-l{color:#e3ebff;font-weight:550}
-.hero-v{font-size:clamp(34px,4.2vw,50px);line-height:1.1;font-stretch:120%;margin:3px 0 auto}
+.hero-v{font-size:clamp(34px,4.2vw,50px);line-height:1.1;margin:3px 0 auto}
 .hero-row{display:grid;grid-template-columns:repeat(3,auto) 1fr;column-gap:34px;margin-top:22px}
 .hero-row span{display:flex;align-items:center;gap:7px;font-size:13px;color:#dce6ff}
 .hero-row span::before{content:'';width:8px;height:8px;border-radius:3px;background:var(--p,#34c281)}
-.hero-row b{font-size:18px;font-weight:650;font-stretch:110%;font-variant-numeric:tabular-nums}
+.hero-row b{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
 .hero-sem{display:flex;align-items:center;gap:12px;margin:16px -24px -18px;padding:12px 24px;background:#040a1a59;border-top:1px solid #6d9bff2e;cursor:pointer;color:#dbe6ff;transition:background .15s}
 .hero-sem:hover{background:#040a1a80}
 .hero-sem span{flex:1}.hero-sem small{opacity:.75;font-size:inherit}
 .hero-sem b{font-weight:650;font-variant-numeric:tabular-nums}.hero-sem em{font-style:normal;color:#b9f3fd}
 .p-estado{grid-column:span 5;display:flex;flex-direction:column}
-.est-n{font-size:34px;font-weight:680;font-stretch:118%;line-height:1.1;font-variant-numeric:tabular-nums}
-.est-n small{font-size:14px;font-weight:500;font-stretch:100%;color:var(--muted);margin-left:6px}
+.est-n{font-size:34px;font-weight:680;line-height:1.1;font-variant-numeric:tabular-nums}
+.est-n small{font-size:14px;font-weight:500;color:var(--muted);margin-left:6px}
 .est-bar{display:flex;gap:2px;height:8px;margin:14px 0 8px}
 .est-bar i{border-radius:4px;min-width:5px;background:var(--c);transition:flex-grow .4s}
 .est-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:8px}
 .est-list button{position:relative;display:grid;text-align:left;border:none;border-radius:12px;padding:11px 14px;color:#fff;cursor:pointer;background:linear-gradient(140deg,var(--e1),var(--e2));box-shadow:inset 0 1px 0 #ffffff42,0 10px 20px -14px var(--e1);transition:filter .15s}
 .est-list button:hover{filter:brightness(1.12)}
 .est-list button .ic{position:absolute;right:12px;top:12px;font-size:19px;opacity:.85}
-.est-list b{font-size:23px;font-weight:680;font-stretch:115%;line-height:1.15;font-variant-numeric:tabular-nums}
+.est-list b{font-size:23px;font-weight:680;line-height:1.15;font-variant-numeric:tabular-nums}
 .est-list span{font-size:13px;font-weight:550}
 .e-activo{--e1:#12875a;--e2:#065f41}.e-pronto{--e1:#c26a08;--e2:#93420a}.e-vencido{--e1:#d93a50;--e2:#a01530}.e-nopago{--e1:#7a45e6;--e2:#5522b3}.e-sin{--e1:#5b6d8e;--e2:#3d4d6b;grid-column:1/-1}
 .p-venc{grid-column:span 8;display:flex;flex-direction:column}
@@ -466,7 +467,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 .deuda-nombre{font-weight:640;font-size:15px}
 .deuda-sub{font-size:13px;color:var(--muted);margin-top:2px}
 .deuda-saldo{font-size:21px;text-align:right;white-space:nowrap;line-height:1.2}
-.deuda-saldo small{display:block;font-size:12.5px;font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--muted)}
+.deuda-saldo small{display:block;font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--muted)}
 .deuda-bar{height:8px;border-radius:4px;margin:14px 0 7px;overflow:hidden;background:color-mix(in srgb,var(--green) 18%,transparent)}
 .deuda-fill{height:100%;border-radius:4px;background:var(--green);transition:width .4s}
 .deuda-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--label)}
@@ -488,7 +489,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 .pago-acc{margin-left:auto;display:flex;gap:6px}
 .pago-acc .ib{height:30px;min-width:30px;padding:0 7px}
 .pago-valor{font-size:18px;margin:4px 0 8px}
-.pago-valor small{font-size:12.5px;font-weight:500;font-stretch:100%;color:var(--muted);margin-left:6px}
+.pago-valor small{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:6px}
 .pago-split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pago-split b{display:block;font-weight:620;white-space:nowrap}.pago-split em{font-style:normal;font-size:12px;color:var(--muted)}
 .pago-split .i b{color:var(--amber)}.pago-split .c b{color:var(--green)}
@@ -551,7 +552,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 }
 @media(max-width:700px){
   .search-box.hdr-buscar{display:none}
-  .hdr-title{font-size:18px;font-stretch:104%}
+  .hdr-title{font-size:18px;}
   .dash{gap:14px}
   .banner{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 16px 18px}
   .bn-logo{width:min(200px,56%)}.bn-tx{max-width:none}.bn-tx h2{font-size:18px}.bn-btns{justify-content:center;flex-wrap:nowrap;margin-top:12px}.bn-btns .btn{flex:1;padding:9px 10px;white-space:nowrap}
@@ -1217,7 +1218,11 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 </div>
 <div class="modal-overlay" id="modal-aviso">
   <div class="modal">
-    <h3><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Avisar a <span id="av-nombre"></span></span></h3>
+    <h3><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span><span id="av-titulo">Avisar a</span> <span id="av-nombre"></span></span><button class="av-x" onclick="cerrarModal('modal-aviso')" aria-label="Cerrar sin enviar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></h3>
+    <div class="seg" id="av-tipo">
+      <button data-t="pago" onclick="abrirAviso('pago',aviso_id())">Pago recibido</button>
+      <button data-t="cliente" onclick="abrirAviso('cliente',aviso_id())">Recordatorio</button>
+    </div>
     <img class="av-img" id="av-img" alt="Tarjeta con el logo que recibe el cliente">
     <label class="modal-label" for="av-texto">Mensaje</label>
     <textarea id="av-texto"></textarea>
@@ -1587,6 +1592,7 @@ window.guardarEdicion=async function(){
     ...(pasoAPagado?{fecha:perE.desde,dias:perE.dias}:{})
   });
   cerrarModal("modal-editar");showToast("Registro actualizado ✔");
+  if(pasoAPagado) abrirAviso("pago",editandoId,{total:paga,hasta:parseF(perE.hasta),debe:[]});
 }
 
 window.solicitarEdicionMov=function(fireId){
@@ -1774,6 +1780,7 @@ window.guardarCobro=async function(){
     ...(q.length?periodoDebe(q,c):periodo(corteMes(ult,c),corteMes(ult,c,1)))
   })}catch(e){console.error(e);btn.disabled=false;showToast("No se pudo registrar el pago. Intenta de nuevo.",true);return}
   cerrarModal("modal-cobro");
+  abrirAviso("pago",r.fireId,{total:(r.paga||0)*pag.length,meses:pag,hasta:corteMes(ult,c,1),debe:q});
   showToast(q.length?`Pago registrado ✔ · sigue debiendo ${nombreMeses(q)}`:"Pago registrado ✔ · quedó al día");
 }
 window.marcarPagado=async function(fireId){
@@ -1795,6 +1802,7 @@ window.marcarPagado=async function(fireId){
   if(archivar){const {fireId:_f,...datos}=r;await addDoc(collection(db,`historial_${mesKeyHoy()}`),{...datos,mesArchivado:mesKeyHoy(),renovado:true})}
   await updateDoc(doc(db,"registros",fireId),{pago:"SI",fecha:desde,dias,corte,ganancia:(r.paga||0)-(r.valor||0)-(archivar?0:costoAstra(r)),...(archivar?{astraMes:null}:{}),mesesCobrados:null,cerrado:null});
   showToast(`✔ Pagado · vence el ${hasta}`);
+  abrirAviso("pago",fireId,{total:r.paga||0,hasta:parseF(hasta),debe:[]});
 }
 window.eliminarUno=async function(fireId){
   if(!confirm("¿Eliminar este registro?")) return;
@@ -3584,13 +3592,23 @@ function telWa(t){const n=String(t||"").replace(/\D/g,"");return n.length===10&&
 const LOGO=new Image();LOGO.src="logo.webp";
 const EQUIPOS=new Image();
 let aviso=null;
-function datosAviso(tipo,id){
+window.aviso_id=()=>aviso?.id;
+function datosAviso(tipo,id,extra){
   const cuando=d=>d===0?"hoy":d===1?"mañana":`en ${d} días`,larga=f=>f.toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"});
   const vence=(que,fv,nombre)=>{
     const d=diasA(fv),pas=d<0;
     return {titulo:pas?`${que} venció el`:`${que} vence ${cuando(d)}`,dato:larga(fv),
       texto:pas?`Hola ${nombre}, ${que.toLowerCase().replace("astra","ASTRA")} venció el ${larga(fv)}. Escríbenos para renovarlo. ¡Gracias!`:`Hola ${nombre}, te recordamos que ${que.toLowerCase().replace("astra","ASTRA")} vence ${cuando(d)}, el ${larga(fv)}. Renueva a tiempo para no quedarte sin señal. ¡Gracias!`};
   };
+  if(tipo==="pago"){
+    // Recibo: extra trae lo que se acaba de registrar; sin él se arma con el último pago del cliente
+    const r=registros.find(x=>x.fireId===id);if(!r) return null;
+    const {total=(r.paga||0)*(cobros(r)||1),meses=[],hasta=calcularVencimiento(r.fecha,r.dias),debe=debeDe(r)}=extra||{};
+    const m=meses.length?nombreMeses(meses):"",q=debe.length?nombreMeses(debe):"";
+    return {tipo,id,nombre:r.usuario||"",tel:telWa(r.telefono),valor:0,exito:true,titulo:"¡Pago recibido!",monto:`$${fmt(total)}`,concepto:m?`Pago de ${m}`:"",
+      dato:q?`Queda pendiente: ${q}`:hasta?`Servicio activo hasta el ${larga(hasta)}`:"Pago registrado con éxito",
+      texto:`✅ ¡Pago recibido!\n\nHola ${r.usuario||""}, recibimos tu pago de $${fmt(total)}${m?` correspondiente a ${m}`:""}. ${q?`Queda pendiente ${q}.`:hasta?`Tu servicio queda activo hasta el ${larga(hasta)}.`:""}\n\n¡Gracias por confiar en JR ING!`};
+  }
   if(tipo==="cliente"){
     const r=registros.find(x=>x.fireId===id);if(!r) return null;
     const fv=calcularVencimiento(r.fecha,r.dias),b={tipo,id,nombre:r.usuario||"",tel:telWa(r.telefono),valor:r.paga||0,marca:fv?venceStr(r):null};
@@ -3616,17 +3634,21 @@ function datosAviso(tipo,id){
 async function dibujarTarjeta(a,conValor){
   if(!EQUIPOS.src) EQUIPOS.src="equipos.webp"; // solo se descarga cuando se va a avisar
   const lista=i=>i.decode().then(()=>i).catch(()=>null);
-  const [m,logo,fondo]=await Promise.all([TARJETA,lista(LOGO),lista(EQUIPOS),document.fonts.load("700 60px Archivo").catch(()=>{}),document.fonts.load("500 60px Archivo").catch(()=>{})]);
+  const [m,logo,fondo]=await Promise.all([TARJETA,lista(LOGO),lista(EQUIPOS),document.fonts.load("700 60px 'Exo 2'").catch(()=>{}),document.fonts.load("500 60px 'Exo 2'").catch(()=>{})]);
   const c=document.createElement("canvas");c.width=m.ANCHO;c.height=m.ALTO;
   m.dibujar(c.getContext("2d"),{...a,linea:conValor&&a.valor?`Valor a pagar: $${fmt(a.valor)}`:a.pie||""},logo,fondo);
   return new Promise(ok=>c.toBlob(ok,"image/png"));
 }
 const esCelular=()=>matchMedia("(pointer:coarse)").matches;
 function puedeCompartir(b){try{return esCelular()&&!!navigator.canShare&&navigator.canShare({files:[new File([b],"aviso.png",{type:"image/png"})]})}catch{return false}}
-window.abrirAviso=async function(tipo,id){
-  const a=datosAviso(tipo,id);
+window.abrirAviso=async function(tipo,id,extra){
+  const a=datosAviso(tipo,id,extra);
   if(!a){showToast("Ese registro ya no existe",true);return}
   aviso=a;
+  const rc=tipo==="pago"||tipo==="cliente"?registros.find(x=>x.fireId===id):null;
+  document.getElementById("av-tipo").style.display=rc&&(rc.pago==="SI"||tipo==="pago")?"":"none";
+  document.querySelectorAll("#av-tipo button").forEach(b=>b.classList.toggle("on",b.dataset.t===tipo));
+  document.getElementById("av-titulo").textContent=tipo==="pago"?"Recibo para":"Avisar a";
   document.getElementById("av-nombre").textContent=a.nombre;
   document.getElementById("av-texto").value=a.texto;
   document.getElementById("av-valor").checked=!!a.conValor;
