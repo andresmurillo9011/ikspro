@@ -1,4 +1,4 @@
-const CACHE = "ikspro-v21";
+const CACHE = "ikspro-v22";
 const ARCHIVOS = ["./","./index.html","./logo.webp","./icono.png"];
 
 self.addEventListener("install", e=>{
