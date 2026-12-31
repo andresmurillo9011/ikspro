@@ -1,5 +1,5 @@
-const CACHE = "ikspro-v20";
-const ARCHIVOS = ["./","./index.html"];
+const CACHE = "ikspro-v21";
+const ARCHIVOS = ["./","./index.html","./logo.webp","./icono.png"];
 
 self.addEventListener("install", e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS)).then(()=>self.skipWaiting()));

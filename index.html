@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="IKS PRO">
 <meta name="theme-color" content="#070d1a">
 <title>IKS PRO</title>
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
@@ -73,21 +75,40 @@ button{color:inherit}
 
 /* 3 ── Armazón: ingreso, barra lateral, encabezado */
 #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;overflow:hidden}
-#login-screen::before{content:'';position:absolute;left:50%;top:50%;width:1500px;height:1500px;transform:translate(-50%,-50%);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 88px,#3ccfe41f 89px 90px);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
-.login-box{position:relative;background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line-2);border-radius:18px;padding:34px 30px 26px;width:100%;max-width:380px;box-shadow:inset 0 1px 0 var(--shine),var(--shadow-2)}
-.login-logo{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;margin-bottom:8px}
-.login-sub{color:var(--label);margin-bottom:24px}
+/* banner y fondo de ingreso: equipos atrás, antenas cayendo adelante */
+.bn-eq{position:absolute;pointer-events:none}
+.antenas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.eq-t{font:700 14px var(--font);fill:#eaf2ff;letter-spacing:.3px}.eq-s{font:600 10.5px var(--font);fill:#a9bfe6;white-space:pre}
+.led{animation:led 1.6s steps(2,jump-none) infinite}@keyframes led{from{opacity:1}to{opacity:.3}}
+.bar{transform-box:fill-box;transform-origin:50% 100%;animation:barra 1.3s ease-in-out infinite alternate}@keyframes barra{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+.luz{stroke-dasharray:9 150;animation:luz 2.6s linear infinite}@keyframes luz{from{stroke-dashoffset:159}to{stroke-dashoffset:0}}
+#login-screen{background:#071127}
+#login-screen .bn-eq{inset:0;width:100%;height:100%;opacity:.5;filter:blur(1.5px)}
+#login-screen::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 50% 50%,#071127d9 0,#07112799 38%,#071127b3 100%)}
+#login-screen .antenas{z-index:1}
+.login-box{z-index:2}
+.login-img{display:block;width:210px;height:auto;margin:-6px auto 6px;filter:drop-shadow(0 8px 18px #0009)}
+.banner{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:30px;min-height:248px;padding:20px 32px;border-radius:18px;color:#fff;border:1px solid #6fa8ff59;background:radial-gradient(700px 420px at 12% 40%,#14539a,transparent 70%),linear-gradient(100deg,#0b2a5c,#0a1836);box-shadow:inset 0 1px 0 #ffffff33,var(--shadow)}
+.banner .bn-eq{z-index:-2;right:0;top:50%;height:108%;width:auto;aspect-ratio:760/360;transform:translateY(-50%)}
+.banner::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b2a5c 40%,#0b2a5cc7 56%,#0a183624 72%,#0a183633)}
+.banner .antenas{z-index:0}
+.bn-logo{position:relative;z-index:1;width:min(270px,34%);height:auto;flex-shrink:0;filter:drop-shadow(0 10px 22px #000a)}
+.bn-tx{position:relative;z-index:1;max-width:300px}
+.bn-tx h2{font-size:clamp(19px,1.7vw,24px);font-weight:680;font-stretch:112%;line-height:1.22;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 14px #071127}
+.bn-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bn-sec{background:#ffffff24;border-color:#ffffff59;backdrop-filter:blur(6px)}.bn-sec:hover{background:#ffffff3d}
+.login-box{position:relative;background:linear-gradient(180deg,#14264fe6,#0d1830f2);color:#e9effb;--label:#b9c8e6;--field:#0a1428;--txt:#e9effb;--muted:#93a4c6;--line-2:#a0beff52;backdrop-filter:blur(10px);border:1px solid var(--line-2);border-radius:18px;padding:34px 30px 26px;width:100%;max-width:380px;box-shadow:inset 0 1px 0 var(--shine),var(--shadow-2)}
+.login-logo{text-align:center;font-size:22px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;margin-bottom:8px}
+.login-sub{color:var(--label);margin-bottom:20px;text-align:center}
 .login-box input{width:100%;background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-md);color:var(--txt);font-size:16px;padding:13px 14px;outline:none;margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
 .btn-primary{width:100%;background:var(--b2);color:#fff;border:none;border-radius:var(--r-md);padding:13px;font-size:15px;font-weight:650;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff38,0 8px 20px -10px var(--b2);transition:background .15s}
 .btn-primary:hover{background:var(--b2-h)}
 .login-error{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
 .login-hint{color:var(--muted);font-size:12.5px;margin-top:4px}
-.marca{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:linear-gradient(160deg,#3b82ff,#1646b8);box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px -6px #2f74ff;padding:7px;color:#fff}
-.marca svg{display:block;width:100%;height:100%}
-
 #app{display:none;flex-direction:column;min-height:100vh}
 .side{position:fixed;inset:0 auto 0 0;width:var(--side-w);z-index:400;background:linear-gradient(180deg,#16275a,#0d1836 38%,#0a1126);border-right:1px solid #a0beff1f;color:#e9effb;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff24 transparent}
-.logo{display:flex;align-items:center;gap:11px;padding:18px 18px 14px;font-size:19px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;cursor:pointer}
+.logo img{width:104px;height:auto;filter:drop-shadow(0 4px 10px #0009)}
+.logo{display:flex;align-items:center;gap:12px;padding:12px 14px 8px;font-size:18px;font-weight:700;font-stretch:118%;letter-spacing:-.01em;cursor:pointer}
 .nav{flex:1;padding:4px 10px 12px;display:flex;flex-direction:column;gap:1px}
 .nav h2{font-size:12px;font-weight:550;color:#7f8fae;margin:15px 10px 5px}
 .nav h2:first-child{margin-top:6px}
@@ -515,6 +536,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
   header{padding:10px 16px;min-height:60px}.noti{right:12px}
   main{padding:16px 16px 104px}
   .hero,.p-estado{grid-column:1/-1}
+  .banner{min-height:220px;padding:18px 22px;gap:22px}
   .cli{grid-template-columns:1fr;gap:12px}
   .cli-xt,.cli-obs,.cli-acts{grid-column:1;grid-row:auto;padding-left:0}
   .cli-acts{width:auto;flex-wrap:nowrap}.cli-acts .ib{flex:0 0 42px}.cli-acts .ib.grow{flex:1 1 0}
@@ -529,6 +551,9 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
   .search-box.hdr-buscar{display:none}
   .hdr-title{font-size:18px;font-stretch:104%}
   .dash{gap:14px}
+  .banner{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 16px 18px}
+  .banner .bn-eq{height:100%;right:50%;transform:translate(50%,-50%);opacity:.6}.banner::before{background:linear-gradient(180deg,#0b2a5c66,#0a1836cc)}
+  .bn-logo{width:min(200px,56%)}.bn-tx{max-width:none}.bn-tx h2{font-size:18px}.bn-btns{justify-content:center;flex-wrap:nowrap;margin-top:12px}.bn-btns .btn{flex:1;padding:9px 10px;white-space:nowrap}
   .hero{padding:18px 18px 16px}.hero-sem{margin:14px -18px -16px;padding:12px 18px}
   .hero-row{grid-template-columns:repeat(3,auto);column-gap:14px;justify-content:space-between}
   .hero-row b{font-size:15px}.hero-row span{font-size:12.5px}
@@ -560,6 +585,8 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><linearGradient id="eqChapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33497c"/><stop offset=".12" stop-color="#22335c"/><stop offset="1" stop-color="#131f3f"/></linearGradient><linearGradient id="eqRiel" x1="0" x2="1"><stop offset="0" stop-color="#1a2747"/><stop offset=".5" stop-color="#4a6294"/><stop offset="1" stop-color="#18233f"/></linearGradient><linearGradient id="eqLcd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a4a66"/><stop offset="1" stop-color="#062b40"/></linearGradient></defs>
+<symbol id="equipo" viewBox="0 0 760 360"><rect x="8" y="0" width="22" height="360" fill="url(#eqRiel)"/><rect x="730" y="0" width="22" height="360" fill="url(#eqRiel)"/><rect x="15.5" y="8" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="26" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="44" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="62" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="80" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="98" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="116" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="134" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="152" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="170" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="188" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="206" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="224" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="242" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="260" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="278" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="296" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="314" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="332" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="15.5" y="350" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="8" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="26" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="44" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="62" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="80" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="98" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="116" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="134" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="152" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="170" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="188" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="206" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="224" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="242" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="260" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="278" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="296" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="314" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="332" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="737.5" y="350" width="7" height="7" rx="1.5" fill="#050a18"/><rect x="34" y="28" width="692" height="92" rx="5" fill="url(#eqChapa)" stroke="#5c7bb0" stroke-opacity=".55"/><path d="M38 29.5H722" stroke="#cfe2ff" stroke-opacity=".5"/><circle cx="46" cy="41" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="46" cy="107" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="41" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="107" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><text x="64" y="50" class="eq-t">MODULADOR DIGITAL</text><text x="64" y="66" class="eq-s">DVB / QAM / IPTV</text><circle class="led" style="animation-delay:0.0s" cx="70" cy="88" r="3.2" fill="#3ee58f"/><circle class="led" style="animation-delay:0.35s" cx="90" cy="88" r="3.2" fill="#3ee58f"/><circle class="led" style="animation-delay:0.7s" cx="110" cy="88" r="3.2" fill="#ffc043"/><circle class="led" style="animation-delay:1.0499999999999998s" cx="130" cy="88" r="3.2" fill="#3ccfe4"/><text x="64" y="108" class="eq-s">PWR  SYNC  RF  IP</text><rect x="238" y="42" width="196" height="64" rx="4" fill="#06263a" stroke="#3ccfe4" stroke-opacity=".7"/><rect x="242" y="46" width="188" height="56" rx="3" fill="url(#eqLcd)"/><rect class="bar" style="animation-delay:-0.47s" x="250" y="84" width="5.5" height="12" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.21s" x="259" y="76" width="5.5" height="20" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.79s" x="268" y="66" width="5.5" height="30" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.31s" x="277" y="58" width="5.5" height="38" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.13s" x="286" y="63" width="5.5" height="33" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.80s" x="295" y="55" width="5.5" height="41" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.84s" x="304" y="60" width="5.5" height="36" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.60s" x="313" y="54" width="5.5" height="42" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.53s" x="322" y="59" width="5.5" height="37" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.44s" x="331" y="56" width="5.5" height="40" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.07s" x="340" y="62" width="5.5" height="34" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.55s" x="349" y="57" width="5.5" height="39" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.35s" x="358" y="66" width="5.5" height="30" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.21s" x="367" y="74" width="5.5" height="22" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.43s" x="376" y="63" width="5.5" height="33" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.85s" x="385" y="58" width="5.5" height="38" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.66s" x="394" y="66" width="5.5" height="30" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.61s" x="403" y="75" width="5.5" height="21" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-1.60s" x="412" y="83" width="5.5" height="13" rx="1" fill="#7df3ff"/><rect class="bar" style="animation-delay:-0.39s" x="421" y="88" width="5.5" height="8" rx="1" fill="#7df3ff"/><rect x="452" y="44" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="452" y="65" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="452" y="86" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="478" y="44" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="478" y="65" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="478" y="86" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="504" y="44" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="504" y="65" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><rect x="504" y="86" width="21" height="16" rx="3" fill="#22345c" stroke="#8aa6d8" stroke-opacity=".6"/><circle cx="562" cy="74" r="13" fill="#0c1732" stroke="#d3b15c" stroke-width="3"/><circle cx="562" cy="74" r="6.5" fill="none" stroke="#f0d68a" stroke-width="1.6"/><circle cx="562" cy="74" r="2" fill="#f6e3a4"/><circle cx="598" cy="74" r="13" fill="#0c1732" stroke="#d3b15c" stroke-width="3"/><circle cx="598" cy="74" r="6.5" fill="none" stroke="#f0d68a" stroke-width="1.6"/><circle cx="598" cy="74" r="2" fill="#f6e3a4"/><circle cx="634" cy="74" r="13" fill="#0c1732" stroke="#d3b15c" stroke-width="3"/><circle cx="634" cy="74" r="6.5" fill="none" stroke="#f0d68a" stroke-width="1.6"/><circle cx="634" cy="74" r="2" fill="#f6e3a4"/><circle cx="670" cy="74" r="13" fill="#0c1732" stroke="#d3b15c" stroke-width="3"/><circle cx="670" cy="74" r="6.5" fill="none" stroke="#f0d68a" stroke-width="1.6"/><circle cx="670" cy="74" r="2" fill="#f6e3a4"/><text x="552" y="108" class="eq-s">RF OUT</text><rect x="34" y="134" width="692" height="92" rx="5" fill="url(#eqChapa)" stroke="#5c7bb0" stroke-opacity=".55"/><path d="M38 135.5H722" stroke="#cfe2ff" stroke-opacity=".5"/><circle cx="46" cy="147" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="46" cy="213" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="147" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="213" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><text x="64" y="158" class="eq-t">EDFA 1550 nm</text><text x="64" y="174" class="eq-s">AMPLIFICADOR ÓPTICO</text><circle class="led" style="animation-delay:0.2s" cx="70" cy="196" r="3.2" fill="#3ee58f"/><circle class="led" style="animation-delay:0.5s" cx="90" cy="196" r="3.2" fill="#3ee58f"/><circle class="led" style="animation-delay:0.8s" cx="110" cy="196" r="3.2" fill="#ff5d6c"/><text x="64" y="215" class="eq-s">PWR  OUT  LASER</text><rect x="238" y="150" width="120" height="60" rx="4" fill="#0b2b19" stroke="#3ee58f" stroke-opacity=".7"/><path class="onda" d="M246 182c6 0 7-18 13-18s8 34 14 34 8-34 14-34 8 34 14 34 8-34 14-34 8 34 14 34 7-16 12-16" fill="none" stroke="#6dffb0" stroke-width="2.4"/><circle cx="386" cy="180" r="13" fill="#17264a" stroke="#8aa6d8"/><path d="M386 171v18" stroke="#e8f0ff" stroke-width="3" stroke-linecap="round"/><rect x="412" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="417" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="448" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="453" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="484" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="489" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="520" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="525" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="556" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="561" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="592" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="597" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="628" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="633" y="168" width="14" height="18" rx="2" fill="#04301c"/><rect x="664" y="160" width="24" height="34" rx="3" fill="#0f8a52" stroke="#7ff0b8" stroke-opacity=".7"/><rect x="669" y="168" width="14" height="18" rx="2" fill="#04301c"/><text x="412" y="213" class="eq-s">SALIDAS SC/APC</text><rect x="34" y="240" width="692" height="74" rx="5" fill="url(#eqChapa)" stroke="#5c7bb0" stroke-opacity=".55"/><path d="M38 241.5H722" stroke="#cfe2ff" stroke-opacity=".5"/><circle cx="46" cy="253" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="46" cy="301" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="253" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><circle cx="714" cy="301" r="4" fill="#0a1226" stroke="#7e97c4" stroke-opacity=".7"/><text x="64" y="266" class="eq-t">ODF</text><text x="64" y="283" class="eq-s">FIBRA ÓPTICA</text><rect x="191" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="195" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="223" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="227" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="255" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="259" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="287" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="291" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="319" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="323" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="351" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="355" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="383" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="387" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="415" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="419" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="447" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="451" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="479" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="483" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="511" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="515" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="543" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="547" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="575" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="579" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="607" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="611" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="639" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="643" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><rect x="671" y="262" width="18" height="28" rx="2.5" fill="#1463b8" stroke="#8cc8ff" stroke-opacity=".7"/><rect x="675" y="268" width="10" height="15" rx="1.5" fill="#04142e"/><path d="M424 188C424 232 296 214 296 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M424 188C424 232 296 214 296 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:0.00s" d="M424 188C424 232 296 214 296 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M460 188C460 242 360 228 360 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M460 188C460 242 360 228 360 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-0.37s" d="M460 188C460 242 360 228 360 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M496 188C496 252 392 214 392 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M496 188C496 252 392 214 392 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-0.74s" d="M496 188C496 252 392 214 392 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M532 188C532 232 456 228 456 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M532 188C532 232 456 228 456 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-1.11s" d="M532 188C532 232 456 228 456 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M568 188C568 242 520 214 520 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M568 188C568 242 520 214 520 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-1.48s" d="M568 188C568 242 520 214 520 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M604 188C604 252 552 228 552 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M604 188C604 252 552 228 552 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-1.85s" d="M604 188C604 252 552 228 552 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M640 188C640 232 616 214 616 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M640 188C640 232 616 214 616 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-2.22s" d="M640 188C640 232 616 214 616 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/><path d="M676 188C676 242 680 228 680 268" fill="none" stroke="#1b1405" stroke-opacity=".5" stroke-width="6"/><path d="M676 188C676 242 680 228 680 268" fill="none" stroke="#f3c33c" stroke-width="3.4"/><path class="luz" style="animation-delay:-2.59s" d="M676 188C676 242 680 228 680 268" fill="none" stroke="#e9fdff" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
 <symbol id="i-clientes" viewBox="0 0 24 24"><path d="M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1" /> <path d="M22 16v-1a3 3 0 0 0-3-3h-4" /> <circle cx="16" cy="5" r="3" /> <circle cx="8" cy="11" r="3" /></symbol>
 <symbol id="i-movs" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" /></symbol>
@@ -616,8 +643,11 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 
 
 <div id="login-screen">
+  <svg class="bn-eq" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 760 360"><use href="#equipo"/></svg>
+  <canvas class="antenas" aria-hidden="true"></canvas>
   <div class="login-box">
-    <div class="login-logo"><span class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 7 7M5 6.5A12.5 12.5 0 0 1 17.5 19"/><circle cx="6.2" cy="17.8" r="1.7" fill="currentColor" stroke="none"/></svg></span>IKS PRO</div>
+    <img class="login-img" src="logo.webp" width="640" height="449" alt="JR ING">
+    <div class="login-logo">IKS PRO</div>
     <div class="login-sub">Gestión de clientes, servicios y pagos</div>
     <input type="password" id="login-input" placeholder="Contraseña" autocomplete="current-password">
     <button class="btn-primary" onclick="verificarLogin()">Entrar</button>
@@ -628,7 +658,7 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 
 <div id="app">
   <aside class="side" id="side" aria-label="Menú">
-    <div class="logo" onclick="irA('inicio')"><span class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 7 7M5 6.5A12.5 12.5 0 0 1 17.5 19"/><circle cx="6.2" cy="17.8" r="1.7" fill="currentColor" stroke="none"/></svg></span>IKS PRO</div>
+    <div class="logo" onclick="irA('inicio')"><img src="logo.webp" width="640" height="449" alt="JR ING"><span>IKS PRO</span></div>
     <nav class="nav">
       <button data-tab="inicio" onclick="irA('inicio')"><svg class="ic" aria-hidden="true"><use href="#i-inicio"/></svg>Panel principal</button>
       <h2>Servicio</h2>
@@ -668,6 +698,18 @@ html[data-theme=light] :is(.pill em,.tg.c){color:color-mix(in srgb,var(--c) 62%,
 
   <main>
     <section class="page active" data-page="inicio">
+      <div class="banner">
+        <svg class="bn-eq" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 760 360"><use href="#equipo"/></svg>
+        <canvas class="antenas" aria-hidden="true"></canvas>
+        <img class="bn-logo" src="logo.webp" width="640" height="449" alt="JR ING">
+        <div class="bn-tx">
+          <h2>Tu señal, tus clientes y tus cuentas en un solo lugar</h2>
+          <div class="bn-btns">
+            <button class="btn btn-blue" onclick="irA('clientes')"><svg class="ic" aria-hidden="true"><use href="#i-clientes"/></svg>Ver clientes</button>
+            <button class="btn bn-sec" onclick="irA('agenda')"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg>Ver agenda</button>
+          </div>
+        </div>
+      </div>
       <div class="dash">
       <div class="hero">
         <div class="hero-l">Balance del mes</div>
@@ -3334,6 +3376,68 @@ function iconizar(raiz){
   });
 }
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(iconizar))).observe(document.body,{childList:true,subtree:true});
+
+// ── ANTENAS DE RADIOENLACE (banner e ingreso) ─────────
+// Caen despacio; cuando dos quedan cerca se "enlazan" con un haz por el que viaja la señal.
+const ANTENAS=[
+  // plato parabólico
+  {l:"M5 4A13 13 0 0 0 20 19ZM12.5 11.5L18 6M9 16.5L6 22M3 22h9",o:"M17.2 6.8a1.1 1.1 0 1 0 1.6-1.6 1.1 1.1 0 1 0-1.6 1.6",s:"M19 1.5A3.6 3.6 0 0 1 22.5 5M19-1.5A6.6 6.6 0 0 1 25.500 5"},
+  // torre con enlaces
+  {l:"M12 5L6.500 23M12 5L17.500 23M10.500 10h3M9.200 14.300h5.600M7.900 18.600h8.200M10.500 10l4.300 4.300M13.500 10l-4.300 4.300M9.200 14.300l6.900 4.300M14.800 14.300l-6.900 4.300",o:"M10.800 4a1.200 1.200 0 1 0 2.400 0 1.200 1.200 0 1 0-2.400 0",s:"M8.500 7A4.500 4.500 0 0 1 8.500 1M15.500 7A4.500 4.500 0 0 0 15.500 1M6 9A8 8 0 0 1 6-1M18 9A8 8 0 0 0 18-1"},
+  // antena de microondas (tambor)
+  {l:"M7 5.500C4.500 8 4.500 15 7 17.500L13 16V7ZM13 7c1.600 2 1.600 7 0 9M13 11.500h4M17 3v20",o:"",s:"M2.500 8.500A5 5 0 0 0 2.500 14.500M-.5 6.500A9 9 0 0 0-.5 16.500"},
+  // panel sectorial
+  {l:"M7 3h5v15H7ZM9.500 6v9M12 6.500h5M12 14.500h5M17 2v21",o:"",s:"M3.500 7.500A5 5 0 0 0 3.500 13.500M.5 5.500A9 9 0 0 0 .5 15.500"}
+].map(a=>({l:new Path2D(a.l),o:new Path2D(a.o),s:new Path2D(a.s)}));
+function animarAntenas(cv){
+  const cx=cv.getContext("2d"),quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let w=0,h=0,items=[],antes=0;
+  const nueva=arriba=>{const z=.55+Math.random()*.9;return {x:Math.random()*w,y:arriba?-40-Math.random()*60:Math.random()*h,z,v:9+z*15,k:Math.random()*4|0,f:Math.random()*6.3,g:Math.random()<.5?-1:1}};
+  function medir(){
+    const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+    if(!r.width||(Math.abs(r.width-w)<1&&Math.abs(r.height-h)<1)) return;
+    w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0);
+    items=Array.from({length:Math.round(Math.min(26,Math.max(w>700?18:11,w*h/26000)))},()=>nueva(false));
+  }
+  function pintar(t){
+    requestAnimationFrame(pintar);
+    if(document.hidden||!cv.offsetParent||t-antes<30) return; // solo cuando se ve
+    medir();if(!w) return;
+    const dt=antes?Math.min(.1,(t-antes)/1000):0;
+    if(quieto&&antes&&items.pintadas===w) return;
+    antes=t;items.pintadas=w;
+    cx.clearRect(0,0,w,h);
+    items.forEach((a,i)=>{
+      if(!quieto){a.y+=a.v*dt;a.f+=dt*.7}
+      if(a.y>h+45) items[i]=nueva(true);
+    });
+    const pos=items.map(a=>({x:a.x+Math.sin(a.f)*16*a.z,y:a.y}));
+    // enlaces
+    const alc=Math.min(230,Math.max(130,w*.2)),usados=new Set();
+    for(let i=0;i<pos.length;i++) for(let j=i+1;j<pos.length;j++){
+      if(usados.has(i)||usados.has(j)) continue;
+      const dx=pos[j].x-pos[i].x,dy=pos[j].y-pos[i].y,D=Math.hypot(dx,dy);
+      if(D>alc||D<55) continue;
+      usados.add(i);usados.add(j);
+      const al=Math.min(1,(alc-D)/50)*.75;
+      cx.strokeStyle=`rgba(94,226,246,${al})`;cx.lineWidth=1.3;cx.setLineDash([5,6]);cx.lineDashOffset=-t/45;
+      cx.beginPath();cx.moveTo(pos[i].x,pos[i].y);cx.lineTo(pos[j].x,pos[j].y);cx.stroke();cx.setLineDash([]);
+      const u=(t/1500+i*.37)%1;
+      cx.fillStyle=`rgba(255,214,110,${al+.2})`;cx.beginPath();cx.arc(pos[i].x+dx*u,pos[i].y+dy*u,2.6,0,7);cx.fill();
+    }
+    cx.lineCap=cx.lineJoin="round";
+    items.forEach((a,i)=>{
+      const p=ANTENAS[a.k],e=a.z*1.25,al=.5+a.z*.32;
+      cx.save();cx.translate(pos[i].x,pos[i].y);cx.rotate(Math.sin(a.f*.8)*.2);cx.scale(e*a.g,e);cx.translate(-12,-12);
+      cx.strokeStyle=`rgba(255,255,255,${al})`;cx.lineWidth=1.5;cx.stroke(p.l);
+      cx.fillStyle="rgba(255,214,110,.95)";cx.fill(p.o);
+      cx.strokeStyle=`rgba(94,226,246,${al*(.45+.55*Math.abs(Math.sin(t/620+a.f)))})`;cx.stroke(p.s);
+      cx.restore();
+    });
+  }
+  requestAnimationFrame(pintar);
+}
+document.querySelectorAll("canvas.antenas").forEach(animarAntenas);
 
 // ── MODO OFFLINE (Service Worker) ─────────────────────
 // Limpiar service workers viejos
