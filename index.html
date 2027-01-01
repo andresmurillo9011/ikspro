@@ -667,6 +667,7 @@ symbol *{vector-effect:non-scaling-stroke}            /* mismo grosor en todos l
 <symbol id="i-buscar" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
 <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
 <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-salir" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
 <symbol id="i-clave" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
 <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
 <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
@@ -740,6 +741,7 @@ symbol *{vector-effect:non-scaling-stroke}            /* mismo grosor en todos l
       <div class="conex" id="conex"><span class="sync-dot" id="sync-dot"></span><span id="conex-tx">Conectando…</span></div>
       <button onclick="toggleModo()"><span id="btn-modo"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg></span>Cambiar tema</button>
       <button onclick="abrirModalPassword()"><svg class="ic" aria-hidden="true"><use href="#i-clave"/></svg>Cambiar contraseña</button>
+      <button id="btn-salir" onclick="cerrarSesion()"><svg class="ic" aria-hidden="true"><use href="#i-salir"/></svg>Cerrar sesión</button>
     </div>
   </aside>
   <div class="velo" onclick="cerrarMenu()"></div>
@@ -1390,7 +1392,7 @@ symbol *{vector-effect:non-scaling-stroke}            /* mismo grosor en todos l
   <div class="modal">
     <h3><svg class="ic" aria-hidden="true"><use href="#i-clave"/></svg>Cambiar Contraseña</h3>
     <input type="password" id="mp-actual" placeholder="Contraseña actual">
-    <input type="password" id="mp-nueva" placeholder="Nueva contraseña (mín. 8 caracteres)">
+    <input type="password" id="mp-nueva" placeholder="Nueva contraseña (mín. 6 caracteres)">
     <div class="modal-error" id="mp-error"></div>
     <div class="modal-btns">
       <button class="btn btn-blue btn-full" onclick="cambiarPassword()">Guardar</button>
@@ -1441,7 +1443,7 @@ symbol *{vector-effect:non-scaling-stroke}            /* mismo grosor en todos l
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, getDoc, setDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, reauthenticateWithCredential, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, reauthenticateWithCredential, EmailAuthProvider, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey:            "AIzaSyAw4y25NtQ_WcrBWRll143cNB2xe824cgo",
@@ -2131,11 +2133,12 @@ window.exportarExcel=function(){
   showToast("Excel descargado ✔");
 }
 
+window.cerrarSesion=async function(){try{await conLimite(signOut(auth),4000)}catch(e){console.error(e)}location.reload()}
 window.abrirModalPassword=function(){document.getElementById("mp-actual").value="";document.getElementById("mp-nueva").value="";document.getElementById("mp-error").textContent="";document.getElementById("modal-pass").classList.add("open")}
 window.cambiarPassword=async function(){
   const actual=document.getElementById("mp-actual").value,nueva=document.getElementById("mp-nueva").value;
   const err=document.getElementById("mp-error");
-  if(nueva.length<8){err.textContent="La nueva debe tener mínimo 8 caracteres";return}
+  if(nueva.length<6){err.textContent="La nueva debe tener mínimo 6 caracteres";return}
   if(!await claveValida(actual,err)) return;
   try{await conLimite(updatePassword(auth.currentUser,nueva),12000)}catch(e){console.error(e);err.textContent="No se confirmó el cambio. Revisa el internet antes de volver a intentar.";return}
   cerrarModal("modal-pass");showToast("Contraseña actualizada ✔");
